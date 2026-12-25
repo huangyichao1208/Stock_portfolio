@@ -1,0 +1,39 @@
+# Secrets and environment variables (.env.example holds names only and is committed)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local databases and Flask instance data
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Personal study notes (not published)
+studynotes/
