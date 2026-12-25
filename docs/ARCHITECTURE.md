@@ -4,22 +4,25 @@
 
 | Path | Purpose |
 | --- | --- |
-| `main.py` | `Invest7Server` creates the Flask app and handles the web pages |
-| `templates/` | HTML templates |
-| `static/` | Images and other static files |
+| `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
+| `user_service.py` | `UserService` checks the registration rules and saves users |
+| `user.py` | `User` is the `users` table and handles password hashing |
+| `database.py` | `db`, the SQLAlchemy object shared by all models |
+| `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |
+| `static/` | Images and `style.css`, the shared stylesheet |
 | `tests/` | Automated tests |
 
-`Invest7Server.register_routes()` lists every URL and the method that handles it. For example, `/` calls `index()`, which renders `templates/index.html`.
+`PortfolioServer.register_routes()` lists every URL and the method that handles it. For example, `/` calls `index()`, which renders `templates/index.html`.
 
-Each `Invest7Server` creates its own Flask app. Tests use this to run on a separate app.
+Each `PortfolioServer` creates its own Flask app and accepts a secret key and a database URI. `main.py` reads `SECRET_KEY` from the environment or a local `.env` file. Tests pass their own value. The site uses a SQLite file, `portfolio.db`, in the project root. Tests use an in-memory database, so they never change real data.
 
-## Planned layers
+## Layers
 
-Only the web layer in `main.py` exists today. The other layers are a proposed design and will be added when a feature needs them. Each layer may call the ones below it, but never the ones above.
+The web, service, and model layers exist today. Providers are planned and will be added when a feature needs them. Each layer may call the ones below it, but never the ones above.
 
 | Layer | Responsible for | Must not |
 | --- | --- | --- |
 | `main.py` | Reading forms and showing pages | Calculate money or call a price API |
-| `services` | Coordinating a workflow and committing to the database | Handle HTML |
-| `models` | Business rules and database tables | Access the network or web pages |
-| `providers` | Fetching prices from one external source | Know what a portfolio is |
+| `user_service.py` | Coordinating a workflow and committing to the database | Handle HTML |
+| Models (`user.py`) | Business rules and database tables | Access the network or web pages |
+| `providers` (planned) | Fetching prices from one external source | Know what a portfolio is |

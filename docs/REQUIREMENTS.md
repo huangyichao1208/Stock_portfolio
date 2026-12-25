@@ -4,6 +4,8 @@
 
 ### FR01: Register an account
 
+**Status:** Implemented. This work also includes the login scaffold for FR02.
+
 As a visitor, I can create an account with a username and password so that I can manage my own portfolios.
 
 **Acceptance criteria**
@@ -16,6 +18,8 @@ As a visitor, I can create an account with a username and password so that I can
 - Passwords are stored only as hashes, never in plain text.
 
 ### FR02: Log in and log out
+
+**Status:** Scaffold only. The pages, URLs, and method names exist, but the login and logout logic is not implemented yet.
 
 As a registered user, I can log in and log out so that only I can access my portfolios.
 
