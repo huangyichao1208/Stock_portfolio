@@ -1,0 +1,186 @@
+/* Colors used across the site. Change them here to restyle every page. */
+:root {
+  --navy: #172a5c;
+  --blue: #1f5fd6;
+  --blue-dark: #184cab;
+  --background: #f4f6fb;
+  --text: #1d2433;
+  --muted: #5b6478;
+  --border: #ccd3e0;
+  --error: #a3202c;
+  --error-background: #fdecee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Page layout: the main area grows, so the footer stays at the bottom. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  line-height: 1.2;
+}
+
+/* Header and footer */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: var(--navy);
+}
+
+.site-header a {
+  color: white;
+  text-decoration: none;
+}
+
+.site-header a:hover {
+  text-decoration: underline;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 20px;
+}
+
+/* Log out is a button because it sends a POST form, but it looks like a link. */
+.nav-button {
+  padding: 0;
+  background: none;
+  color: white;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  text-decoration: underline;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.site-footer {
+  padding: 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Home page */
+.hero {
+  padding: 48px 0;
+  text-align: center;
+}
+
+.logo {
+  width: 220px;
+  max-width: 100%;
+  margin-bottom: 24px;
+}
+
+.hero p {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+/* White box for forms */
+.card {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 32px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.card h1 {
+  font-size: 1.5rem;
+}
+
+/* Forms */
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--error-background);
+  color: var(--error);
+  border-radius: 8px;
+}
+
+/* Works for both links and buttons */
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--blue-dark);
+}
+
+form .button {
+  width: 100%;
+  margin-top: 24px;
+}
+
+input:focus-visible,
+.button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.site-header a:focus-visible,
+.nav-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}

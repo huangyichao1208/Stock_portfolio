@@ -1,12 +1,10 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Invest7</title>
-  </head>
-  <body>
-    <h1>Invest7</h1>
-    <p>This site is under construction.</p>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <img class="logo" src="{{ url_for('static', filename='invest7_logo2.png') }}" alt="Invest7 logo">
+  <h1>Welcome to Invest7</h1>
+  <p>This site is under construction.</p>
+  <a class="button" href="{{ url_for('register') }}">Create an account</a>
+</section>
+{% endblock %}
