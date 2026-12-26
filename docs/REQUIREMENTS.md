@@ -19,7 +19,7 @@ As a visitor, I can create an account with a username and password so that I can
 
 ### FR02: Log in and log out
 
-**Status:** Scaffold only. The pages, URLs, and method names exist, but the login and logout logic is not implemented yet.
+**Status:** Implemented. The portfolio list is still a placeholder page.
 
 As a registered user, I can log in and log out so that only I can access my portfolios.
 

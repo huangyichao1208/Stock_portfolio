@@ -2,7 +2,8 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, redirect, render_template, request, session, url_for
+from flask_wtf import CSRFProtect
 
 from database import db
 from user_service import UserService
@@ -30,9 +31,11 @@ class PortfolioServer:
         with self.app.app_context():
             db.create_all()
 
-        # TODO FR02: Turn on CSRF protection for the register, login, and logout forms.
+        # Reject every POST that does not carry the hidden token from one of our own forms.
+        CSRFProtect(self.app)
 
         self.user_service = UserService()
+        self.app.context_processor(self.template_variables)
         self.register_routes()
 
     def register_routes(self):
@@ -42,6 +45,17 @@ class PortfolioServer:
         self.app.add_url_rule("/login", view_func=self.login, methods=["GET", "POST"])
         self.app.add_url_rule("/logout", view_func=self.logout, methods=["POST"])
         self.app.add_url_rule("/portfolios", view_func=self.portfolios, methods=["GET"])
+
+    def current_user(self):
+        """Return the logged-in User, or None for a visitor."""
+        user_id = session.get("user_id")
+        if user_id is None:
+            return None
+        return self.user_service.get_user(user_id)
+
+    def template_variables(self):
+        """Give every template current_user, so base.html can choose the right links."""
+        return {"current_user": self.current_user()}
 
     def index(self):
         """Show the home page."""
@@ -64,23 +78,30 @@ class PortfolioServer:
 
     def login(self):
         """Show the login form, or log the user in when it is submitted."""
-        if request.method == "POST":
-            # TODO FR02: Read the form and call self.user_service.login().
-            # TODO FR02: On success, save the user's id in the session and redirect to portfolios.
-            # TODO FR02: On failure, show login.html again with one generic error.
-            pass
-        return render_template("login.html")
+        if request.method == "GET":
+            return render_template("login.html")
+
+        username = request.form.get("username", "")
+        user = self.user_service.login(username, request.form.get("password", ""))
+        if user is None:
+            # One message for both cases, so it does not reveal which usernames exist.
+            error = "Incorrect username or password."
+            return render_template("login.html", error=error, username=username), 401
+
+        # Start with an empty session, so nothing is left over from an earlier user.
+        session.clear()
+        session["user_id"] = user.id
+        return redirect(url_for("portfolios"))
 
     def logout(self):
         """Log the user out and return to the home page."""
-        # TODO FR02: Remove the user from the session.
-        pass
+        session.clear()
         return redirect(url_for("index"))
 
     def portfolios(self):
         """Show the portfolio list. Only logged-in users may open this page."""
-        # TODO FR02: If nobody is logged in, redirect to the login page.
-        pass
+        if self.current_user() is None:
+            return redirect(url_for("login"))
         return render_template("portfolios.html")
 
 

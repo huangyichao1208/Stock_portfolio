@@ -1,0 +1,37 @@
+import re
+
+import pytest
+
+from main import PortfolioServer
+
+
+@pytest.fixture
+def client():
+    """Create a client for an app with CSRF protection on, as on the real site."""
+    server = PortfolioServer(secret_key="test-key", database_uri="sqlite:///:memory:")
+    return server.app.test_client()
+
+
+def post_form(client, page, action, **fields):
+    """Open a page, then submit its form with the hidden token, like a browser does."""
+    html = client.get(page).get_data(as_text=True)
+    token = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+    return client.post(action, data={"csrf_token": token, **fields})
+
+
+@pytest.mark.parametrize("url", ["/register", "/login", "/logout"])
+def test_post_without_token_is_rejected(client, url):
+    assert client.post(url).status_code == 400
+
+
+def test_forms_with_token_are_accepted(client):
+    registered = post_form(
+        client, "/register", "/register", username="alice", password="secret", confirm="secret"
+    )
+    logged_in = post_form(client, "/login", "/login", username="alice", password="secret")
+    logged_out = post_form(client, "/portfolios", "/logout")
+
+    assert registered.location == "/login"
+    assert logged_in.location == "/portfolios"
+    assert logged_out.location == "/"
+    assert client.get("/portfolios").location == "/login"

@@ -6,7 +6,7 @@ An investment portfolio website built with Python and Flask.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Visitors can register an account. Login and portfolios are not available yet.
+**Status:** early development. Users can register, log in, and log out. Portfolios are not available yet.
 
 ## Getting started
 
@@ -49,7 +49,7 @@ uv run pytest
 | Path | What it contains |
 | --- | --- |
 | `main.py` | Starts the site and connects each URL to a page |
-| `user_service.py` | Checks the registration rules and saves new users |
+| `user_service.py` | Registers new users and checks logins |
 | `user.py` | The `User` model, including password hashing |
 | `database.py` | The database object shared by all models |
 | `templates/` | HTML pages, which all extend `base.html` |
