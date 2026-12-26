@@ -5,7 +5,7 @@
 | Path | Purpose |
 | --- | --- |
 | `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
-| `user_service.py` | `UserService` checks the registration rules and saves users |
+| `user_service.py` | `UserService` registers users, checks logins, and finds users by id |
 | `user.py` | `User` is the `users` table and handles password hashing |
 | `database.py` | `db`, the SQLAlchemy object shared by all models |
 | `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |

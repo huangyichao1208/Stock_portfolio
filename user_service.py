@@ -33,6 +33,12 @@ class UserService:
 
     def login(self, username, password):
         """Return the User if the username and password are correct, otherwise None."""
-        # TODO FR02: Find the user by username.
-        # TODO FR02: Check the password.
-        pass
+        # Registration removes surrounding spaces, so login does the same.
+        user = User.query.filter_by(username=username.strip()).first()
+        if user is None or not user.check_password(password):
+            return None
+        return user
+
+    def get_user(self, user_id):
+        """Return the User with this id, or None if it does not exist."""
+        return db.session.get(User, user_id)

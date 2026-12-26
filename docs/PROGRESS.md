@@ -2,14 +2,12 @@
 
 ## FR02: Log in and log out
 
-The pages, URLs, and method names are in place. The logic is not written yet. Suggested order:
+Done. The portfolio list is still a placeholder page.
 
-- [ ] `user_service.py`: `login()` finds the user and checks the password
-- [ ] `main.py`: `login()` handles the submitted form and saves the user in the session
-- [ ] `main.py`: `portfolios()` redirects visitors to the login page
-- [ ] `main.py`: `logout()` clears the session
-- [ ] `templates/base.html`: show different links to visitors and logged-in users
-- [ ] `main.py` and the forms: CSRF protection
-- [ ] `tests/test_login.py`: replace each skipped test with a real one
-
-Find every open item with `git grep -n --untracked "TODO FR02"`.
+- [x] `user_service.py`: `login()` finds the user and checks the password
+- [x] `main.py`: `login()` handles the submitted form and saves the user in the session
+- [x] `main.py`: `portfolios()` redirects visitors to the login page
+- [x] `main.py`: `logout()` clears the session
+- [x] `templates/base.html`: show different links to visitors and logged-in users
+- [x] `main.py` and the forms: CSRF protection
+- [x] `tests/test_login.py`: a real test for each acceptance criterion
