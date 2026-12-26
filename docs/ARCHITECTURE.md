@@ -11,7 +11,7 @@
 | `database.py` | `db`, the SQLAlchemy object shared by all models |
 | `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |
 | `static/` | Images and `style.css`, the shared stylesheet |
-| `deploy/` | The systemd service and nginx site used on a server |
+| `deploy/` | The systemd service, nginx site, and update script used on a server |
 | `tests/` | Automated tests |
 
 `PortfolioServer.register_routes()` lists every URL and the method that handles it. For example, `/` calls `index()`, which renders `templates/index.html`.

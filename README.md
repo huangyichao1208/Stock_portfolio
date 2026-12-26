@@ -56,7 +56,7 @@ uv run pytest
 | `templates/` | HTML pages, which all extend `base.html` |
 | `static/` | The stylesheet (`style.css`) and logo images |
 | `tests/` | Automated tests |
-| `deploy/` | systemd and nginx settings for a server |
+| `deploy/` | systemd and nginx settings and the update script for a server |
 | `docs/` | Requirements and architecture documents |
 
 ## Documentation
