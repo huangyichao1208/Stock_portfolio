@@ -49,12 +49,14 @@ uv run pytest
 | Path | What it contains |
 | --- | --- |
 | `main.py` | Starts the site and connects each URL to a page |
+| `wsgi.py` | Starts the site under Gunicorn on a server |
 | `user_service.py` | Registers new users and checks logins |
 | `user.py` | The `User` model, including password hashing |
 | `database.py` | The database object shared by all models |
 | `templates/` | HTML pages, which all extend `base.html` |
 | `static/` | The stylesheet (`style.css`) and logo images |
 | `tests/` | Automated tests |
+| `deploy/` | systemd and nginx settings for a server |
 | `docs/` | Requirements and architecture documents |
 
 ## Documentation

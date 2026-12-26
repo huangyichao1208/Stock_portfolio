@@ -5,16 +5,18 @@
 | Path | Purpose |
 | --- | --- |
 | `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
+| `wsgi.py` | Creates the app for Gunicorn, without debug mode |
 | `user_service.py` | `UserService` registers users, checks logins, and finds users by id |
 | `user.py` | `User` is the `users` table and handles password hashing |
 | `database.py` | `db`, the SQLAlchemy object shared by all models |
 | `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |
 | `static/` | Images and `style.css`, the shared stylesheet |
+| `deploy/` | The systemd service and nginx site used on a server |
 | `tests/` | Automated tests |
 
 `PortfolioServer.register_routes()` lists every URL and the method that handles it. For example, `/` calls `index()`, which renders `templates/index.html`.
 
-Each `PortfolioServer` creates its own Flask app and accepts a secret key and a database URI. `main.py` reads `SECRET_KEY` from the environment or a local `.env` file. Tests pass their own value. The site uses a SQLite file, `portfolio.db`, in the project root. Tests use an in-memory database, so they never change real data.
+Each `PortfolioServer` creates its own Flask app and accepts a secret key and a database URI. `main.py` and `wsgi.py` read `SECRET_KEY` from the environment or a local `.env` file. Tests pass their own value. The site uses a SQLite file, `portfolio.db`, in the project root. Tests use an in-memory database, so they never change real data.
 
 ## Layers
 

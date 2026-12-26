@@ -29,3 +29,10 @@ As a registered user, I can log in and log out so that only I can access my port
 - With a wrong username or password, the same generic error is shown for both cases.
 - If I am not logged in, opening a protected page redirects me to the login page.
 - After logging out, protected pages are no longer accessible.
+
+## Non-functional Requirements
+### NFR01: Deploy the website
+
+**Status:** In progress.
+
+As a visitor, I can open the website in a browser from anywhere, without installing anything. The app runs on a DigitalOcean Debian server, where Nginx receives requests and forwards them to Gunicorn, which runs the Flask app. systemd starts the app on boot and restarts it if it crashes.

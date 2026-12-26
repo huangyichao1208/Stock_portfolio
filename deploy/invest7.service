@@ -1,0 +1,23 @@
+# systemd service that keeps the site running.
+# On the server, copy this file to /etc/systemd/system/invest7.service.
+
+[Unit]
+Description=Invest7 website (Gunicorn)
+After=network.target
+
+[Service]
+User=yichao
+# The site reads .env and portfolio.db from this folder.
+WorkingDirectory=/home/yichao/invest7
+# 127.0.0.1 means only programs on this server, such as nginx, can connect.
+# One worker with threads is enough for SQLite and a small site.
+ExecStart=/home/yichao/invest7/.venv/bin/gunicorn --workers 1 --threads 4 --bind 127.0.0.1:8000 wsgi:app
+Restart=on-failure
+RestartSec=3
+# Gunicorn exits with 3 when the app cannot start, for example without SECRET_KEY.
+# Retrying would not help, so stop and show the service as failed.
+RestartPreventExitStatus=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
