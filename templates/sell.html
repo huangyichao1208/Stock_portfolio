@@ -6,8 +6,27 @@
 <section class="card">
   <h1>Sell stocks</h1>
   <p class="portfolio-name">Portfolio: {{ portfolio.name }}</p>
-  {# TODO FR05: replace this message with the Sell form. #}
-  <p>This page is not available yet.</p>
-  <a class="cancel-link" href="{{ url_for('portfolio_detail', portfolio_id=portfolio.id) }}">Back to portfolio</a>
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="symbol">Stock</label>
+    <input id="symbol" name="symbol" list="symbol-suggestions" value="{{ symbol }}" placeholder="A stock you hold" autocomplete="off" required>
+    {# The browser shows these suggestions when the field is clicked. #}
+    <datalist id="symbol-suggestions">
+      {% for option, stock in held.items() %}
+      <option value="{{ option }}">{{ stock.shares }} held</option>
+      {% endfor %}
+    </datalist>
+
+    <label for="shares">Shares</label>
+    <input id="shares" name="shares" type="number" min="1" step="1" value="{{ shares }}" required>
+
+    {% include "price_field.html" %}
+
+    <button class="button" type="submit">Sell</button>
+    <a class="cancel-link" href="{{ url_for('portfolio_detail', portfolio_id=portfolio.id) }}">Back to portfolio</a>
+  </form>
 </section>
 {% endblock %}

@@ -64,7 +64,7 @@ As a logged-in user, I can rename and delete my portfolios so that my list stays
 
 ### FR05: View a portfolio's details
 
-**Status:** In progress. The detail page works. Buy and Sell are scaffolds.
+**Status:** Implemented. Buying, selling, and the calculations are covered by FR06.
 
 As a logged-in user, I can open one of my portfolios so that I can see its value, its holdings, and its history in one place.
 
@@ -77,10 +77,34 @@ As a logged-in user, I can open one of my portfolios so that I can see its value
 - Opening the detail, Buy, or Sell page of a portfolio that belongs to another user returns 404, the same as one that does not exist.
 - If I am not logged in, all three pages redirect me to the login page.
 
+### FR06: Buy and sell stocks
+
+**Status:** In progress. Buying, selling, and the history work with a fixed price. Real prices are a scaffold.
+
+As a logged-in user, I can buy and sell stocks in my portfolio and see every past trade so that I can follow how my investments are doing.
+
+**Acceptance criteria**
+
+- Clicking the stock field on the Buy form suggests AAPL, MSFT, GOOGL, AMZN, META, NVDA, and TSLA. I can also type another symbol.
+- The Sell form suggests the stocks I hold.
+- A symbol can be typed in upper or lower case and is saved in upper case. If it does not look like a stock symbol, an error is shown and nothing changes.
+- Every stock costs $175.00 per share for now. The server decides the price, and a price sent with the request is ignored.
+- Get Current Price on the Buy and Sell forms shows the price of the chosen stock. The price field cannot be edited, is cleared when the stock changes, and does not have to be filled in before trading.
+- Only a logged-in user can look up a price. If the symbol does not look like a stock symbol, an error is shown instead of a price.
+- Shares must be a whole number greater than 0. Otherwise an error is shown and nothing changes.
+- Buying reduces the remaining cash. If the cost is more than the remaining cash, an error is shown and nothing changes.
+- Selling increases the remaining cash. If I sell more shares than I hold, an error is shown and nothing changes, even when several sales are sent at the same moment.
+- After a trade, I am redirected to the portfolio's detail page.
+- The holdings show the shares, average price, current price, current value, and profit or loss of each stock. A stock that is sold completely disappears from the holdings.
+- Stock Capital is the current value of all holdings. Profit/Loss is the profit or loss on the holdings plus the result of every past sale, based on the average price.
+- The history shows every trade, newest first, with its time in UTC and its price at that time. Only a sale shows a profit or loss.
+- Deleting a portfolio also deletes its transactions.
+- Trading in a portfolio that belongs to another user returns 404. If I am not logged in, I am redirected to the login page.
+
 **Not implemented yet**
 
-- Buying and selling. For now both pages only say that they are not available yet.
-- Saving and listing holdings and transactions, and calculating Stock Capital and Profit/Loss from them.
+- Real prices, from Finnhub first and yfinance second.
+- Rejecting symbols that do not exist. Until prices are real, only the format of a symbol is checked.
 
 ## Non-functional Requirements
 ### NFR01: Deploy the website

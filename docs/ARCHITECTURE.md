@@ -7,12 +7,14 @@
 | `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
 | `wsgi.py` | Creates the app for Gunicorn, without debug mode |
 | `user_service.py` | `UserService` registers users, checks logins, and finds users by id |
-| `portfolio_service.py` | `PortfolioService` lists, creates, renames, and deletes a user's portfolios, and prepares the amounts on the detail page |
+| `portfolio_service.py` | `PortfolioService` lists, creates, renames, and deletes a user's portfolios, buys and sells stocks, and calculates the amounts on the detail page |
 | `user.py` | `User` is the `users` table and handles password hashing |
 | `portfolio.py` | `Portfolio` is the `portfolios` table. Each row belongs to one user |
+| `transaction.py` | `Transaction` is the `transactions` table. Each row is one past buy or sell in one portfolio |
+| `price_provider.py` | `PriceProvider` returns the price of a stock. For now, every stock costs $175.00 |
 | `database.py` | `db`, the SQLAlchemy object shared by all models |
 | `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |
-| `static/` | Images and `style.css`, the shared stylesheet |
+| `static/` | Images, `style.css`, the shared stylesheet, and `price.js`, which fills in the price on the Buy and Sell pages |
 | `deploy/` | The systemd service, nginx site, and update script used on a server |
 | `tests/` | Automated tests |
 
@@ -20,13 +22,15 @@
 
 Each `PortfolioServer` creates its own Flask app and accepts a secret key and a database URI. `main.py` and `wsgi.py` read `SECRET_KEY` from the environment or a local `.env` file. Tests pass their own value. The site uses a SQLite file, `portfolio.db`, in the project root. Tests use an in-memory database, so they never change real data.
 
+Holdings have no table. `PortfolioService` calculates them from the transactions, so the holdings and the history can never disagree.
+
 ## Layers
 
-The web, service, and model layers exist today. Providers are planned and will be added when a feature needs them. Each layer may call the ones below it, but never the ones above.
+Each layer may call the ones below it, but never the ones above.
 
 | Layer | Responsible for | Must not |
 | --- | --- | --- |
 | `main.py` | Reading forms and showing pages | Calculate money or call a price API |
 | `user_service.py`, `portfolio_service.py` | Coordinating a workflow and committing to the database | Handle HTML |
-| Models (`user.py`, `portfolio.py`) | Business rules and database tables | Access the network or web pages |
-| `providers` (planned) | Fetching prices from one external source | Know what a portfolio is |
+| Models (`user.py`, `portfolio.py`, `transaction.py`) | Business rules and database tables | Access the network or web pages |
+| `price_provider.py` | Finding the price of a stock. External price sources are planned | Know what a portfolio is |

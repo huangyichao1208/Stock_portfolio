@@ -1,17 +1,28 @@
 # Progress
 
+## FR06: Buy and sell stocks
+
+Buying, selling, and the history are done, with a fixed price of $175.00. Real prices are a scaffold: search for `TODO FR06`.
+
+- [x] `transaction.py`: the `transactions` table. Holdings are calculated from it, so they have no table of their own
+- [x] `portfolio.py`: deleting a portfolio also deletes its transactions
+- [x] `portfolio_service.py`: `buy_stock()` and `sell_stock()`, with the forms in `buy.html` and `sell.html`
+- [x] `portfolio_service.py`: `get_holdings()` and `get_summary()` calculate the amounts on the detail page
+- [x] `main.py`: `current_price()`, with `price_field.html` and `static/price.js`, for the Get Current Price button
+- [x] `portfolio_detail.html`: list the holdings and transactions
+- [x] `tests/test_trade.py`: a real test for each implemented acceptance criterion
+- [ ] `price_provider.py`: `get_finnhub_price()`, the first choice
+- [ ] `price_provider.py`: `get_yfinance_price()`, the second choice
+- [ ] `price_provider.py`: decide what happens when both sources fail
+- [ ] Reject symbols that do not exist, once a price source can tell
+
 ## FR05: View a portfolio's details
 
-The detail page is done. Buy and Sell are scaffolds: search for `TODO FR05`.
+Done. Buying, selling, and the calculations moved to FR06.
 
 - [x] `main.py`: `portfolio_detail()` and the three areas in `portfolio_detail.html`
-- [x] `main.py`: `buy()` and `sell()` check the owner and open placeholder pages
+- [x] `main.py`: `buy()` and `sell()` check the owner and open their pages
 - [x] `tests/test_portfolio.py`: a real test for each implemented acceptance criterion
-- [ ] Models for holdings and transactions
-- [ ] `portfolio_service.py`: `buy_stock()` and `sell_stock()`, with the forms in `buy.html` and `sell.html`
-- [ ] `portfolio_service.py`: `get_summary()` calculates Stock Capital and Profit/Loss
-- [ ] `portfolio_detail.html`: list the holdings and transactions
-- [ ] `tests/test_portfolio.py`: replace the placeholder Buy and Sell test
 
 ## FR04: Rename and delete my portfolios
 

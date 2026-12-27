@@ -26,6 +26,8 @@ def post_form(client, page, action, **fields):
         "/login",
         "/logout",
         "/portfolios/new",
+        "/portfolios/1/buy",
+        "/portfolios/1/sell",
         "/portfolios/1/edit",
         "/portfolios/1/delete",
     ],
@@ -40,6 +42,12 @@ def test_forms_with_token_are_accepted(client):
     )
     logged_in = post_form(client, "/login", "/login", username="alice", password="secret")
     added = post_form(client, "/portfolios/new", "/portfolios/new", name="Savings")
+    bought = post_form(
+        client, "/portfolios/1/buy", "/portfolios/1/buy", symbol="AAPL", shares="2"
+    )
+    sold = post_form(
+        client, "/portfolios/1/sell", "/portfolios/1/sell", symbol="AAPL", shares="1"
+    )
     edited = post_form(client, "/portfolios/1/edit", "/portfolios/1/edit", name="Travel")
     deleted = post_form(client, "/portfolios", "/portfolios/1/delete")
     logged_out = post_form(client, "/portfolios", "/logout")
@@ -47,6 +55,8 @@ def test_forms_with_token_are_accepted(client):
     assert registered.location == "/login"
     assert logged_in.location == "/portfolios"
     assert added.location == "/portfolios"
+    assert bought.location == "/portfolios/1"
+    assert sold.location == "/portfolios/1"
     assert edited.location == "/portfolios"
     assert deleted.location == "/portfolios"
     assert logged_out.location == "/"

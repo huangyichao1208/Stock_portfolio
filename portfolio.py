@@ -11,3 +11,8 @@ class Portfolio(db.Model):
     name = db.Column(db.String, nullable=False)
     # Numeric gives a Decimal in Python. A float cannot store most cents exactly.
     cash = db.Column(db.Numeric(12, 2), nullable=False)
+    # Every buy and sell, oldest first. This adds no column to the portfolios table.
+    # The cascade deletes the transactions together with their portfolio.
+    transactions = db.relationship(
+        "Transaction", order_by="Transaction.id", cascade="all, delete-orphan"
+    )

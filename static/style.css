@@ -136,6 +136,12 @@ input {
   font: inherit;
 }
 
+/* Hide the arrow Chrome, Edge, and Safari add to a field with suggestions. Clicking still opens them. */
+input[list]::-webkit-calendar-picker-indicator,
+input[list]::-webkit-list-button {
+  display: none !important;
+}
+
 .hint {
   margin: 4px 0 0;
   color: var(--muted);
@@ -171,6 +177,33 @@ input {
 form .button {
   width: 100%;
   margin-top: 24px;
+}
+
+/* The price and its button share one line on the Buy and Sell pages. */
+.price-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.price-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  background: var(--background);
+}
+
+form .price-row .button {
+  width: auto;
+  margin: 0;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+
+.price-error {
+  margin: 4px 0 0;
+  color: var(--error);
+  font-size: 0.875rem;
 }
 
 /* Portfolio list */

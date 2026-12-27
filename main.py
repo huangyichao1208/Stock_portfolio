@@ -21,6 +21,12 @@ def load_secret_key():
     return secret_key
 
 
+def format_money(amount):
+    """Return an amount as text, such as $1,234.50 or -$20.00."""
+    sign = "-" if amount < 0 else ""
+    return f"{sign}${abs(amount):,.2f}"
+
+
 class PortfolioServer:
     """Create the Flask app and connect each URL to a method."""
 
@@ -38,6 +44,8 @@ class PortfolioServer:
         self.user_service = UserService()
         self.portfolio_service = PortfolioService()
         self.app.context_processor(self.template_variables)
+        # Lets a template write {{ amount | money }}.
+        self.app.add_template_filter(format_money, "money")
         self.register_routes()
 
     def register_routes(self):
@@ -54,11 +62,12 @@ class PortfolioServer:
             "/portfolios/<int:portfolio_id>", view_func=self.portfolio_detail, methods=["GET"]
         )
         self.app.add_url_rule(
-            "/portfolios/<int:portfolio_id>/buy", view_func=self.buy, methods=["GET"]
+            "/portfolios/<int:portfolio_id>/buy", view_func=self.buy, methods=["GET", "POST"]
         )
         self.app.add_url_rule(
-            "/portfolios/<int:portfolio_id>/sell", view_func=self.sell, methods=["GET"]
+            "/portfolios/<int:portfolio_id>/sell", view_func=self.sell, methods=["GET", "POST"]
         )
+        self.app.add_url_rule("/price", view_func=self.current_price, methods=["GET"])
         self.app.add_url_rule(
             "/portfolios/<int:portfolio_id>/edit",
             view_func=self.edit_portfolio,
@@ -159,15 +168,16 @@ class PortfolioServer:
         portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
         if portfolio is None:
             abort(404)
-        # TODO FR05: also pass the holdings and transactions, once they can be saved.
+        holdings = self.portfolio_service.get_holdings(portfolio)
         return render_template(
             "portfolio_detail.html",
             portfolio=portfolio,
-            summary=self.portfolio_service.get_summary(portfolio),
+            summary=self.portfolio_service.get_summary(portfolio, holdings),
+            holdings=holdings,
         )
 
     def buy(self, portfolio_id):
-        """Show the Buy page. For now, a placeholder that cannot buy anything."""
+        """Show the Buy form, or buy shares when it is submitted."""
         user = self.current_user()
         if user is None:
             return redirect(url_for("login"))
@@ -175,11 +185,27 @@ class PortfolioServer:
         portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
         if portfolio is None:
             abort(404)
-        # TODO FR05: add a form, accept POST, and call portfolio_service.buy_stock().
-        return render_template("buy.html", portfolio=portfolio)
+        symbols = self.portfolio_service.SUGGESTED_SYMBOLS
+        if request.method == "GET":
+            return render_template("buy.html", portfolio=portfolio, symbols=symbols)
+
+        # Only the symbol and shares are read. A price added to the request by hand is ignored.
+        symbol = request.form.get("symbol", "")
+        shares = request.form.get("shares", "")
+        error = self.portfolio_service.buy_stock(user.id, portfolio_id, symbol, shares)
+        if error:
+            return render_template(
+                "buy.html",
+                portfolio=portfolio,
+                symbols=symbols,
+                error=error,
+                symbol=symbol,
+                shares=shares,
+            ), 400
+        return redirect(url_for("portfolio_detail", portfolio_id=portfolio_id))
 
     def sell(self, portfolio_id):
-        """Show the Sell page. For now, a placeholder that cannot sell anything."""
+        """Show the Sell form, or sell shares when it is submitted."""
         user = self.current_user()
         if user is None:
             return redirect(url_for("login"))
@@ -187,8 +213,34 @@ class PortfolioServer:
         portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
         if portfolio is None:
             abort(404)
-        # TODO FR05: add a form, accept POST, and call portfolio_service.sell_stock().
-        return render_template("sell.html", portfolio=portfolio)
+        held = self.portfolio_service.count_shares(portfolio)
+        if request.method == "GET":
+            return render_template("sell.html", portfolio=portfolio, held=held)
+
+        # Only the symbol and shares are read. A price added to the request by hand is ignored.
+        symbol = request.form.get("symbol", "")
+        shares = request.form.get("shares", "")
+        error = self.portfolio_service.sell_stock(user.id, portfolio_id, symbol, shares)
+        if error:
+            return render_template(
+                "sell.html",
+                portfolio=portfolio,
+                held=held,
+                error=error,
+                symbol=symbol,
+                shares=shares,
+            ), 400
+        return redirect(url_for("portfolio_detail", portfolio_id=portfolio_id))
+
+    def current_price(self):
+        """Return the price of one stock as JSON, for the Get Current Price button."""
+        # static/price.js reads the answer, so this sends an error instead of the login page.
+        if self.current_user() is None:
+            return {"error": "Please log in again."}, 401
+        price, error = self.portfolio_service.get_current_price(request.args.get("symbol", ""))
+        if error:
+            return {"error": error}, 400
+        return {"price": format_money(price)}
 
     def edit_portfolio(self, portfolio_id):
         """Show the edit form, or rename the portfolio when it is submitted."""
