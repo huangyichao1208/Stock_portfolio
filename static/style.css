@@ -220,7 +220,7 @@ form .price-row .button {
   margin: 0;
 }
 
-/* Lets a wide table scroll sideways on a phone instead of stretching the page. */
+/* On a phone, the rules at the end of this file fold each row, so nothing scrolls sideways. */
 .table-wrapper {
   overflow-x: auto;
   background: white;
@@ -329,4 +329,88 @@ input:focus-visible,
 .nav-button:focus-visible {
   outline: 3px solid white;
   outline-offset: 4px;
+}
+
+/* Phones and other narrow screens. Wider screens ignore everything below. */
+@media (max-width: 640px) {
+  main {
+    padding: 24px 20px;
+  }
+
+  .page-header {
+    gap: 12px;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .page-header .button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Fold the six columns into two lines of three. The header folds the same way,
+     so each value sits in the same place as its title. */
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  th,
+  td {
+    padding: 0;
+    border-bottom: none;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    color: var(--muted);
+  }
+
+  .empty-row {
+    grid-column: 1 / -1;
+  }
+
+  /* My portfolios: name and cash on the first line, the three buttons on the second. */
+  main > .table-wrapper tr {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  main > .table-wrapper th,
+  main > .table-wrapper td {
+    grid-column: span 2;
+    font-size: 1rem;
+  }
+
+  main > .table-wrapper th:nth-child(-n + 2),
+  main > .table-wrapper td:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  /* The buttons already say what they do, so their titles are not needed. */
+  main > .table-wrapper th:nth-child(n + 3) {
+    display: none;
+  }
+
+  main > .table-wrapper .small-button {
+    width: 100%;
+    padding: 8px 4px;
+    text-align: center;
+  }
 }
