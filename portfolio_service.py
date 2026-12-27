@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 
 from database import db
 from portfolio import Portfolio
-from price_provider import PriceProvider
+from price_provider import NotUSStock, PriceError
 from transaction import Transaction
 
 
@@ -15,8 +15,8 @@ class PortfolioService:
     # Suggestions on the Buy page: seven big US technology companies. Others can be typed in.
     SUGGESTED_SYMBOLS = ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA"]
 
-    def __init__(self):
-        self.price_provider = PriceProvider()
+    def __init__(self, price_provider):
+        self.price_provider = price_provider
 
     def list_portfolios(self, user_id):
         """Return this user's portfolios, oldest first. Never returns anyone else's."""
@@ -110,11 +110,19 @@ class PortfolioService:
         return {symbol: stock for symbol, stock in held.items() if stock["shares"] > 0}
 
     def get_holdings(self, portfolio):
-        """Return one dictionary for each row of the Holdings table."""
+        """Return one dictionary for each row of the Holdings table.
+
+        Without a price, the three amounts that depend on it are None.
+        """
         holdings = []
         for symbol, stock in self.count_shares(portfolio).items():
-            price = self.price_provider.get_price(symbol)
-            value = round(price * stock["shares"], 2)
+            try:
+                price = self.price_provider.get_price(symbol)
+            except PriceError:
+                price = value = profit_loss = None
+            else:
+                value = round(price * stock["shares"], 2)
+                profit_loss = value - stock["cost"]
             holdings.append(
                 {
                     "symbol": symbol,
@@ -122,13 +130,17 @@ class PortfolioService:
                     "average_price": stock["cost"] / stock["shares"],
                     "current_price": price,
                     "current_value": value,
-                    "profit_loss": value - stock["cost"],
+                    "profit_loss": profit_loss,
                 }
             )
         return holdings
 
     def get_summary(self, portfolio, holdings):
         """Return the three amounts at the top of the detail page."""
+        # A total that leaves out a stock would be misleading, so show none at all.
+        if any(h["current_price"] is None for h in holdings):
+            return {"stock_capital": None, "cash": portfolio.cash, "profit_loss": None}
+
         stock_capital = sum((h["current_value"] for h in holdings), Decimal("0.00"))
         # Profit or loss on the shares still held, plus the result of every past sale.
         profit_loss = sum((h["profit_loss"] for h in holdings), Decimal("0.00"))
@@ -141,20 +153,33 @@ class PortfolioService:
             "profit_loss": profit_loss,
         }
 
+    def clean_symbol(self, symbol):
+        """Return the one spelling used for a stock, so " aapl " and "AAPL" are the same."""
+        # Share classes are written with a dash on some sites: BRK-B is saved as BRK.B.
+        return re.sub(r"-([ABC])$", r".\1", symbol.strip().upper())
+
     def check_symbol(self, symbol):
         """Return an error message if this does not look like a stock symbol, otherwise None."""
-        # This checks only the format, such as AAPL or BRK.B, not whether the stock exists.
+        # This checks only the format, such as AAPL or BRK.B. The price provider finds out
+        # whether the stock exists.
         if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", symbol):
             return "Please enter a stock symbol, such as AAPL."
+        # After a dot, A, B, and C are share classes, such as BRK.B. Other endings are stock
+        # exchanges, such as Toronto in SHOP.TO.
+        if "." in symbol and not re.search(r"\.[ABC]$", symbol):
+            return str(NotUSStock(symbol))
         return None
 
     def get_current_price(self, symbol):
-        """Return (price, None), or (None, error message) if the symbol is not valid."""
-        symbol = symbol.strip().upper()
+        """Return (price, None), or (None, error message) if there is no price."""
+        symbol = self.clean_symbol(symbol)
         error = self.check_symbol(symbol)
         if error:
             return None, error
-        return self.price_provider.get_price(symbol), None
+        try:
+            return self.price_provider.get_price(symbol), None
+        except PriceError as error:
+            return None, str(error)
 
     def check_trade(self, symbol, shares_text):
         """Return an error message if the form values are not valid, otherwise None."""
@@ -186,15 +211,16 @@ class PortfolioService:
 
     def buy_stock(self, user_id, portfolio_id, symbol, shares_text):
         """Buy shares with the portfolio's cash. Return an error message, or None on success."""
-        # So that " aapl " and "AAPL" are the same stock.
-        symbol = symbol.strip().upper()
+        symbol = self.clean_symbol(symbol)
         error = self.check_trade(symbol, shares_text)
         if error:
             return error
         shares = int(shares_text)
         # The price always comes from the server, never from the form. Get it before the lock,
         # so a slow price source does not keep other users waiting.
-        price = self.price_provider.get_price(symbol)
+        price, error = self.get_current_price(symbol)
+        if error:
+            return error
 
         portfolio = self.lock_portfolio(user_id, portfolio_id)
         if portfolio is None:
@@ -216,15 +242,16 @@ class PortfolioService:
 
     def sell_stock(self, user_id, portfolio_id, symbol, shares_text):
         """Sell shares the portfolio holds. Return an error message, or None on success."""
-        # So that " aapl " and "AAPL" are the same stock.
-        symbol = symbol.strip().upper()
+        symbol = self.clean_symbol(symbol)
         error = self.check_trade(symbol, shares_text)
         if error:
             return error
         shares = int(shares_text)
         # The price always comes from the server, never from the form. Get it before the lock,
         # so a slow price source does not keep other users waiting.
-        price = self.price_provider.get_price(symbol)
+        price, error = self.get_current_price(symbol)
+        if error:
+            return error
 
         portfolio = self.lock_portfolio(user_id, portfolio_id)
         if portfolio is None:

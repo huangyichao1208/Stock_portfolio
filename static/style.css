@@ -287,6 +287,11 @@ form .small-button {
   font-weight: 700;
 }
 
+.price-notice {
+  margin: 16px 0 0;
+  color: var(--error);
+}
+
 .detail-section {
   margin-top: 32px;
 }

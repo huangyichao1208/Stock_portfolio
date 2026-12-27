@@ -1,13 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from html import unescape
 
 import pytest
 
-from conftest import log_in_as
+from conftest import FakePriceProvider, log_in_as
 from main import PortfolioServer
 from portfolio import Portfolio
-from price_provider import PriceProvider
+from price_provider import NotUSStock, PriceUnavailable, SymbolNotFound
 from transaction import Transaction
 
 
@@ -19,11 +20,11 @@ def trader(alice):
 
 
 @pytest.fixture
-def set_price(monkeypatch):
+def set_price(prices):
     """Return a function that changes the price of every stock."""
 
     def change(price):
-        monkeypatch.setattr(PriceProvider, "get_price", lambda self, symbol: Decimal(price))
+        prices.price = Decimal(price)
 
     return change
 
@@ -71,6 +72,26 @@ def test_sell_form_suggests_only_the_stocks_held(trader):
     assert 'name="price"' not in page
 
 
+@pytest.mark.parametrize("symbol", ["shop.to", "VOD.L", "SONY.T", "BMW.DE"])
+def test_stock_from_a_foreign_exchange_is_rejected(app, trader, symbol):
+    message = f'Only US stocks are supported, and "{symbol.upper()}" is not one.'
+
+    # The fake price provider has a price for it, so this is the check of the symbol itself.
+    response = trade(trader, "buy", symbol=symbol)
+
+    assert response.status_code == 400
+    assert message in unescape(response.get_data(as_text=True))
+    assert trader.get(f"/price?symbol={symbol}").json == {"error": message}
+    assert get_transactions(app) == []
+
+
+def test_share_class_with_a_dash_is_the_same_stock(app, trader):
+    trade(trader, "buy", symbol="BRK.B", shares="1")
+    trade(trader, "buy", symbol="brk-b", shares="1")
+
+    assert [t.symbol for t in get_transactions(app)] == ["BRK.B"] * 2
+
+
 def test_other_symbols_can_be_typed_in_any_case(app, trader):
     trade(trader, "buy", symbol=" brk.b ", shares="2")
     trade(trader, "buy", symbol="BRK.B", shares="1")
@@ -110,6 +131,50 @@ def test_visitor_cannot_look_up_a_price(client):
 
     assert response.status_code == 401
     assert "price" not in response.json
+
+
+@pytest.mark.parametrize(
+    ("price_error", "message"),
+    [
+        (SymbolNotFound("ABCD"), 'Stock symbol "ABCD" was not found.'),
+        (NotUSStock("ABCD"), 'Only US stocks are supported, and "ABCD" is not one.'),
+        (PriceUnavailable(), "Price is unavailable right now. Try again later."),
+    ],
+)
+def test_without_a_price_there_is_no_trade(app, trader, prices, price_error, message):
+    trade(trader, "buy", symbol="ABCD")
+    prices.errors["ABCD"] = price_error
+
+    button = trader.get("/price?symbol=abcd")
+    trades = [trade(trader, action, symbol="abcd") for action in ("buy", "sell")]
+
+    assert button.status_code == 400
+    assert button.json == {"error": message}
+    for response in trades:
+        assert response.status_code == 400
+        assert message in unescape(response.get_data(as_text=True))
+        # The form keeps what the user typed.
+        assert b'value="abcd" placeholder' in response.data
+    assert get_cash(app) == Decimal("650.00")
+    assert len(get_transactions(app)) == 1
+
+
+def test_detail_page_shows_a_dash_for_a_missing_price(trader, prices):
+    trade(trader, "buy", symbol="AAPL", shares="1")
+    trade(trader, "buy", symbol="MSFT", shares="1")
+    notice = "Some prices are unavailable right now"
+    assert notice not in detail_page(trader)
+    prices.errors["MSFT"] = PriceUnavailable()
+
+    page = detail_page(trader)
+
+    assert notice in page
+    assert "<td>MSFT</td><td>1</td><td>$175.00</td><td>—</td><td>—</td><td>—</td>" in page
+    assert "<td>AAPL</td><td>1</td><td>$175.00</td><td>$175.00</td>" in page
+    # A total without MSFT would be wrong, but the cash is still known.
+    assert "<h2>Stock Capital</h2><p>—</p>" in page
+    assert "<h2>Remaining Cash</h2><p>$650.00</p>" in page
+    assert "<h2>Profit/Loss</h2><p>—</p>" in page
 
 
 def test_buy_reduces_cash_and_saves_the_transaction(app, trader):
@@ -275,17 +340,11 @@ def test_deleting_a_portfolio_deletes_only_its_transactions(app, trader):
     assert [t.symbol for t in get_transactions(app)] == ["MSFT"]
 
 
-def test_unfinished_price_sources_fall_back_to_the_default():
-    provider = PriceProvider()
-
-    assert provider.get_finnhub_price("AAPL") is None
-    assert provider.get_yfinance_price("AAPL") is None
-    assert provider.get_price("AAPL") == Decimal("175.00")
-
-
 def test_simultaneous_sales_cannot_sell_the_same_shares_twice(tmp_path):
     # Threads need a real file, because an in-memory database shares one connection.
-    server = PortfolioServer("test-key", f"sqlite:///{tmp_path / 'test.db'}")
+    server = PortfolioServer(
+        "test-key", f"sqlite:///{tmp_path / 'test.db'}", FakePriceProvider()
+    )
     server.app.config["WTF_CSRF_ENABLED"] = False
     alice = log_in_as(server.app, "alice")
     alice.post("/portfolios/new", data={"name": "Retirement", "cash": "1000"})

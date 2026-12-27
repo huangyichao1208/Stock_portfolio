@@ -21,6 +21,9 @@
     <p>{{ summary.profit_loss | money }}</p>
   </div>
 </section>
+{% if summary.stock_capital is none %}
+<p class="price-notice" role="status">Some prices are unavailable right now, so profit and loss cannot be calculated.</p>
+{% endif %}
 
 {# Area 2: holdings, with the Buy and Sell buttons #}
 <section class="detail-section">

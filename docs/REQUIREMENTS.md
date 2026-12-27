@@ -79,7 +79,7 @@ As a logged-in user, I can open one of my portfolios so that I can see its value
 
 ### FR06: Buy and sell stocks
 
-**Status:** In progress. Buying, selling, and the history work with a fixed price. Real prices are a scaffold.
+**Status:** Implemented. Real prices are covered by FR07.
 
 As a logged-in user, I can buy and sell stocks in my portfolio and see every past trade so that I can follow how my investments are doing.
 
@@ -88,7 +88,7 @@ As a logged-in user, I can buy and sell stocks in my portfolio and see every pas
 - Clicking the stock field on the Buy form suggests AAPL, MSFT, GOOGL, AMZN, META, NVDA, and TSLA. I can also type another symbol.
 - The Sell form suggests the stocks I hold.
 - A symbol can be typed in upper or lower case and is saved in upper case. If it does not look like a stock symbol, an error is shown and nothing changes.
-- Every stock costs $175.00 per share for now. The server decides the price, and a price sent with the request is ignored.
+- The server decides the price, and a price sent with the request is ignored.
 - Get Current Price on the Buy and Sell forms shows the price of the chosen stock. The price field cannot be edited, is cleared when the stock changes, and does not have to be filled in before trading.
 - Only a logged-in user can look up a price. If the symbol does not look like a stock symbol, an error is shown instead of a price.
 - Shares must be a whole number greater than 0. Otherwise an error is shown and nothing changes.
@@ -101,10 +101,24 @@ As a logged-in user, I can buy and sell stocks in my portfolio and see every pas
 - Deleting a portfolio also deletes its transactions.
 - Trading in a portfolio that belongs to another user returns 404. If I am not logged in, I am redirected to the login page.
 
-**Not implemented yet**
+### FR07: Real stock prices
 
-- Real prices, from Finnhub first and yfinance second.
-- Rejecting symbols that do not exist. Until prices are real, only the format of a symbol is checked.
+**Status:** Implemented.
+
+As a logged-in user, I can trade at real prices so that my portfolio follows the real market.
+
+**Acceptance criteria**
+
+- The price comes from Finnhub. If Finnhub has no price, it comes from Yahoo Finance. Without a `FINNHUB_API_KEY`, only Yahoo Finance is used.
+- There is no default price. If neither source has a price, an error is shown and nothing changes.
+- If Finnhub says that a symbol does not exist and Yahoo Finance has no price either, the error says that the symbol was not found.
+- If the sources cannot be reached, or only Yahoo Finance has no data, the error says that the price is unavailable right now, because the stock may still exist.
+- Only US stocks can be traded. A symbol from a foreign exchange, such as SHOP.TO, or a price that is not in US dollars is rejected with its own error.
+- Share classes such as BRK.B work. BRK-B is the same stock and is saved as BRK.B.
+- The Buy and Sell forms and Get Current Price show the same errors, and the forms keep what I typed.
+- A price is remembered for 60 seconds, and trades, Get Current Price, and the detail page share it.
+- If the price of a holding is missing, the detail page still opens. That holding, Stock Capital, and Profit/Loss show a dash instead of the amounts that cannot be calculated, and a notice explains why.
+- The API key never appears in the code, URLs, logs, or error messages.
 
 ## Non-functional Requirements
 ### NFR01: Deploy the website

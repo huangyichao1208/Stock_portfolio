@@ -1,8 +1,19 @@
 # Progress
 
+## FR07: Real stock prices
+
+Done. This finishes the price scaffold from FR06.
+
+- [x] `price_provider.py`: `FinnhubProvider`, then `YahooProvider`, with no default price
+- [x] `price_provider.py`: remember prices for 60 seconds, and skip a source that is down for 30 seconds
+- [x] `price_provider.py`: separate errors for a stock that does not exist, a stock that is not from the US, and a price that is unavailable
+- [x] `portfolio_service.py`: no trade without a price, and one spelling for share classes such as BRK.B
+- [x] `portfolio_detail.html`: show a dash and a notice when a price is missing
+- [x] `tests/test_price_provider.py` and `tests/test_trade.py`: a real test for each acceptance criterion, without using the network
+
 ## FR06: Buy and sell stocks
 
-Buying, selling, and the history are done, with a fixed price of $175.00. Real prices are a scaffold: search for `TODO FR06`.
+Done. Real prices moved to FR07.
 
 - [x] `transaction.py`: the `transactions` table. Holdings are calculated from it, so they have no table of their own
 - [x] `portfolio.py`: deleting a portfolio also deletes its transactions
@@ -11,10 +22,6 @@ Buying, selling, and the history are done, with a fixed price of $175.00. Real p
 - [x] `main.py`: `current_price()`, with `price_field.html` and `static/price.js`, for the Get Current Price button
 - [x] `portfolio_detail.html`: list the holdings and transactions
 - [x] `tests/test_trade.py`: a real test for each implemented acceptance criterion
-- [ ] `price_provider.py`: `get_finnhub_price()`, the first choice
-- [ ] `price_provider.py`: `get_yfinance_price()`, the second choice
-- [ ] `price_provider.py`: decide what happens when both sources fail
-- [ ] Reject symbols that do not exist, once a price source can tell
 
 ## FR05: View a portfolio's details
 
