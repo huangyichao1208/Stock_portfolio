@@ -6,7 +6,7 @@ An investment portfolio website built with Python and Flask.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. Buying and selling stocks are not available yet.
+**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. They can buy and sell stocks at a fixed price of $175.00 and see their holdings and transaction history. Real stock prices are not available yet.
 
 ## Getting started
 
@@ -51,12 +51,14 @@ uv run pytest
 | `main.py` | Starts the site and connects each URL to a page |
 | `wsgi.py` | Starts the site under Gunicorn on a server |
 | `user_service.py` | Registers new users and checks logins |
-| `portfolio_service.py` | Lists, creates, renames, and deletes portfolios |
+| `portfolio_service.py` | Lists, creates, renames, and deletes portfolios, and buys and sells stocks |
 | `user.py` | The `User` model, including password hashing |
 | `portfolio.py` | The `Portfolio` model |
+| `transaction.py` | The `Transaction` model, one past buy or sell |
+| `price_provider.py` | Returns the price of a stock, which is fixed for now |
 | `database.py` | The database object shared by all models |
 | `templates/` | HTML pages, which all extend `base.html` |
-| `static/` | The stylesheet (`style.css`) and logo images |
+| `static/` | The stylesheet (`style.css`), the script for the price button (`price.js`), and logo images |
 | `tests/` | Automated tests |
 | `deploy/` | systemd and nginx settings and the update script for a server |
 | `docs/` | Requirements and architecture documents |

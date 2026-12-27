@@ -1,7 +1,10 @@
+import re
 from decimal import Decimal, InvalidOperation
 
 from database import db
 from portfolio import Portfolio
+from price_provider import PriceProvider
+from transaction import Transaction
 
 
 class PortfolioService:
@@ -9,6 +12,11 @@ class PortfolioService:
 
     DEFAULT_CASH = Decimal("10000.00")
     MAX_CASH = Decimal("1000000000.00")
+    # Suggestions on the Buy page: seven big US technology companies. Others can be typed in.
+    SUGGESTED_SYMBOLS = ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA"]
+
+    def __init__(self):
+        self.price_provider = PriceProvider()
 
     def list_portfolios(self, user_id):
         """Return this user's portfolios, oldest first. Never returns anyone else's."""
@@ -84,27 +92,156 @@ class PortfolioService:
         db.session.commit()
         return True
 
-    def get_summary(self, portfolio):
+    def count_shares(self, portfolio):
+        """Return the shares held of each stock and their cost, calculated from the history.
+
+        For example: {"AAPL": {"shares": 3, "cost": Decimal("525.00")}}
+        """
+        held = {}
+        for transaction in portfolio.transactions:
+            stock = held.setdefault(transaction.symbol, {"shares": 0, "cost": Decimal("0.00")})
+            if transaction.type == Transaction.BUY:
+                stock["shares"] += transaction.shares
+                stock["cost"] += transaction.cost
+            else:
+                stock["shares"] -= transaction.shares
+                stock["cost"] -= transaction.cost
+        # A stock that was sold completely is no longer a holding.
+        return {symbol: stock for symbol, stock in held.items() if stock["shares"] > 0}
+
+    def get_holdings(self, portfolio):
+        """Return one dictionary for each row of the Holdings table."""
+        holdings = []
+        for symbol, stock in self.count_shares(portfolio).items():
+            price = self.price_provider.get_price(symbol)
+            value = round(price * stock["shares"], 2)
+            holdings.append(
+                {
+                    "symbol": symbol,
+                    "shares": stock["shares"],
+                    "average_price": stock["cost"] / stock["shares"],
+                    "current_price": price,
+                    "current_value": value,
+                    "profit_loss": value - stock["cost"],
+                }
+            )
+        return holdings
+
+    def get_summary(self, portfolio, holdings):
         """Return the three amounts at the top of the detail page."""
-        # Nothing can be bought yet, so no portfolio has any stock, profit, or loss.
-        # TODO FR05: calculate both amounts from the holdings and transactions.
-        # Stock capital: current price * shares, added up over every holding.
-        # Profit/loss: (current price - average price) * shares for every holding,
-        # plus (sell price - average price) * shares for every past sale.
+        stock_capital = sum((h["current_value"] for h in holdings), Decimal("0.00"))
+        # Profit or loss on the shares still held, plus the result of every past sale.
+        profit_loss = sum((h["profit_loss"] for h in holdings), Decimal("0.00"))
+        for transaction in portfolio.transactions:
+            if transaction.type == Transaction.SELL:
+                profit_loss += transaction.profit_loss
         return {
-            "stock_capital": Decimal("0.00"),
+            "stock_capital": stock_capital,
             "cash": portfolio.cash,
-            "profit_loss": Decimal("0.00"),
+            "profit_loss": profit_loss,
         }
 
-    def buy_stock(self, user_id, portfolio_id, symbol, shares):
-        """Buy shares with the portfolio's cash. Return an error message, or None on success."""
-        # TODO FR05: check the owner, the symbol, the shares, and that there is enough cash.
-        # TODO FR05: reduce the cash, update the holding, and record the transaction.
-        pass
+    def check_symbol(self, symbol):
+        """Return an error message if this does not look like a stock symbol, otherwise None."""
+        # This checks only the format, such as AAPL or BRK.B, not whether the stock exists.
+        if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", symbol):
+            return "Please enter a stock symbol, such as AAPL."
+        return None
 
-    def sell_stock(self, user_id, portfolio_id, symbol, shares):
+    def get_current_price(self, symbol):
+        """Return (price, None), or (None, error message) if the symbol is not valid."""
+        symbol = symbol.strip().upper()
+        error = self.check_symbol(symbol)
+        if error:
+            return None, error
+        return self.price_provider.get_price(symbol), None
+
+    def check_trade(self, symbol, shares_text):
+        """Return an error message if the form values are not valid, otherwise None."""
+        error = self.check_symbol(symbol)
+        if error:
+            return error
+        try:
+            shares = int(shares_text)
+        except ValueError:
+            return "Shares must be a whole number."
+        if shares <= 0:
+            return "Shares must be more than 0."
+        return None
+
+    def lock_portfolio(self, user_id, portfolio_id):
+        """Return the portfolio like get_portfolio(), but make other trades wait for this one.
+
+        Without this, two sales sent at the same moment could both pass the share check.
+        """
+        # SQLite allows one writer at a time, so this update, which changes nothing, takes
+        # the lock. Commit releases it. After an error, Flask-SQLAlchemy releases it when the
+        # request ends.
+        Portfolio.query.filter_by(id=portfolio_id, user_id=user_id).update(
+            {"cash": Portfolio.cash}
+        )
+        # Forget what was loaded before the lock, because another trade may have changed it.
+        db.session.expire_all()
+        return self.get_portfolio(user_id, portfolio_id)
+
+    def buy_stock(self, user_id, portfolio_id, symbol, shares_text):
+        """Buy shares with the portfolio's cash. Return an error message, or None on success."""
+        # So that " aapl " and "AAPL" are the same stock.
+        symbol = symbol.strip().upper()
+        error = self.check_trade(symbol, shares_text)
+        if error:
+            return error
+        shares = int(shares_text)
+        # The price always comes from the server, never from the form. Get it before the lock,
+        # so a slow price source does not keep other users waiting.
+        price = self.price_provider.get_price(symbol)
+
+        portfolio = self.lock_portfolio(user_id, portfolio_id)
+        if portfolio is None:
+            return "Portfolio not found."
+        cost = price * shares
+        if cost > portfolio.cash:
+            return f"Not enough cash. You have ${portfolio.cash:,.2f}."
+
+        cost = round(cost, 2)
+        portfolio.cash -= cost
+        portfolio.transactions.append(
+            Transaction(
+                symbol=symbol, type=Transaction.BUY, shares=shares, price=price, cost=cost
+            )
+        )
+        # One commit saves the cash and the transaction together, or neither of them.
+        db.session.commit()
+        return None
+
+    def sell_stock(self, user_id, portfolio_id, symbol, shares_text):
         """Sell shares the portfolio holds. Return an error message, or None on success."""
-        # TODO FR05: check the owner, the symbol, and that there are enough shares.
-        # TODO FR05: increase the cash, update the holding, and record the transaction.
-        pass
+        # So that " aapl " and "AAPL" are the same stock.
+        symbol = symbol.strip().upper()
+        error = self.check_trade(symbol, shares_text)
+        if error:
+            return error
+        shares = int(shares_text)
+        # The price always comes from the server, never from the form. Get it before the lock,
+        # so a slow price source does not keep other users waiting.
+        price = self.price_provider.get_price(symbol)
+
+        portfolio = self.lock_portfolio(user_id, portfolio_id)
+        if portfolio is None:
+            return "Portfolio not found."
+        held = self.count_shares(portfolio).get(symbol, {"shares": 0})
+        if shares > held["shares"]:
+            return f"Not enough shares. You have {held['shares']} of {symbol}."
+
+        transaction = Transaction(
+            symbol=symbol,
+            type=Transaction.SELL,
+            shares=shares,
+            price=price,
+            # The average cost of the shares being sold.
+            cost=round(held["cost"] * shares / held["shares"], 2),
+        )
+        portfolio.cash += transaction.amount
+        portfolio.transactions.append(transaction)
+        db.session.commit()
+        return None

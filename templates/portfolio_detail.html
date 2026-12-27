@@ -10,15 +10,15 @@
 <section class="summary">
   <div>
     <h2>Stock Capital</h2>
-    <p>${{ "{:,.2f}".format(summary.stock_capital) }}</p>
+    <p>{{ summary.stock_capital | money }}</p>
   </div>
   <div>
     <h2>Remaining Cash</h2>
-    <p>${{ "{:,.2f}".format(summary.cash) }}</p>
+    <p>{{ summary.cash | money }}</p>
   </div>
   <div>
     <h2>Profit/Loss</h2>
-    <p>${{ "{:,.2f}".format(summary.profit_loss) }}</p>
+    <p>{{ summary.profit_loss | money }}</p>
   </div>
 </section>
 
@@ -44,10 +44,20 @@
         </tr>
       </thead>
       <tbody>
-        {# TODO FR05: show one row for each holding, and this message only when there are none. #}
+        {% for holding in holdings %}
+        <tr>
+          <td>{{ holding.symbol }}</td>
+          <td>{{ holding.shares }}</td>
+          <td>{{ holding.average_price | money }}</td>
+          <td>{{ holding.current_price | money }}</td>
+          <td>{{ holding.current_value | money }}</td>
+          <td>{{ holding.profit_loss | money }}</td>
+        </tr>
+        {% else %}
         <tr>
           <td class="empty-row" colspan="6">No holdings yet.</td>
         </tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>
@@ -62,7 +72,7 @@
     <table>
       <thead>
         <tr>
-          <th>Date &amp; Time</th>
+          <th>Date &amp; Time (UTC)</th>
           <th>Symbol</th>
           <th>Type</th>
           <th>Shares</th>
@@ -71,10 +81,21 @@
         </tr>
       </thead>
       <tbody>
-        {# TODO FR05: show one row for each transaction, newest first. #}
+        {# Saved oldest first, shown newest first. #}
+        {% for transaction in portfolio.transactions | reverse %}
+        <tr>
+          <td>{{ transaction.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td>{{ transaction.symbol }}</td>
+          <td>{{ transaction.type }}</td>
+          <td>{{ transaction.shares }}</td>
+          <td>{{ transaction.price | money }}</td>
+          <td>{% if transaction.profit_loss is none %}-{% else %}{{ transaction.profit_loss | money }}{% endif %}</td>
+        </tr>
+        {% else %}
         <tr>
           <td class="empty-row" colspan="6">No transactions yet.</td>
         </tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>

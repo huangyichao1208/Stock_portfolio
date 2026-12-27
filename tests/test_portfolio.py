@@ -5,27 +5,6 @@ import pytest
 from portfolio import Portfolio
 
 
-def log_in_as(app, username):
-    """Register a user and return a client that is logged in as them."""
-    client = app.test_client()
-    client.post(
-        "/register",
-        data={"username": username, "password": "secret", "confirm": "secret"},
-    )
-    client.post("/login", data={"username": username, "password": "secret"})
-    return client
-
-
-@pytest.fixture
-def alice(app):
-    return log_in_as(app, "alice")
-
-
-@pytest.fixture
-def bob(app):
-    return log_in_as(app, "bob")
-
-
 def add_portfolio(client, name="Retirement", cash="2500.50", **extra):
     """Submit the Add portfolio form."""
     return client.post("/portfolios/new", data={"name": name, "cash": cash, **extra})
@@ -149,7 +128,9 @@ def test_owner_cannot_be_chosen_in_the_form(alice, bob):
         ("POST", "/portfolios/new"),
         ("GET", "/portfolios/1"),
         ("GET", "/portfolios/1/buy"),
+        ("POST", "/portfolios/1/buy"),
         ("GET", "/portfolios/1/sell"),
+        ("POST", "/portfolios/1/sell"),
         ("GET", "/portfolios/1/edit"),
         ("POST", "/portfolios/1/edit"),
         ("POST", "/portfolios/1/delete"),
@@ -252,7 +233,9 @@ def test_opening_the_delete_url_does_not_delete(app, alice):
     [
         ("GET", ""),
         ("GET", "/buy"),
+        ("POST", "/buy"),
         ("GET", "/sell"),
+        ("POST", "/sell"),
         ("GET", "/edit"),
         ("POST", "/edit"),
         ("POST", "/delete"),
@@ -290,16 +273,3 @@ def test_detail_page_shows_empty_holdings_and_history(alice):
 
     assert b"No holdings yet." in page
     assert b"No transactions yet." in page
-
-
-@pytest.mark.parametrize("action", ["buy", "sell"])
-def test_buy_and_sell_open_a_placeholder(alice, action):
-    # TODO FR05: replace this test when buying and selling work.
-    add_portfolio(alice)
-
-    assert f'href="/portfolios/1/{action}"'.encode() in alice.get("/portfolios/1").data
-    response = alice.get(f"/portfolios/1/{action}")
-
-    assert response.status_code == 200
-    assert b"Retirement" in response.data
-    assert b"This page is not available yet." in response.data
