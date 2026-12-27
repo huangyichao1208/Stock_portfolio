@@ -4,7 +4,11 @@
 
 {% block content %}
 <a class="back-link" href="{{ url_for('portfolios') }}">Back to my portfolios</a>
-<h1 class="portfolio-name">{{ portfolio.name }}</h1>
+<div class="page-header">
+  <h1 class="portfolio-name">{{ portfolio.name }}</h1>
+  {# A plain link to this same page: opening it again loads the latest prices. #}
+  <a class="button" href="{{ url_for('portfolio_detail', portfolio_id=portfolio.id) }}">Refresh</a>
+</div>
 
 {# Area 1: the three amounts #}
 <section class="summary">
