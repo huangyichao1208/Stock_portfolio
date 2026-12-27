@@ -3,8 +3,43 @@
 {% block title %}My portfolios - Invest7{% endblock %}
 
 {% block content %}
-<section class="card">
+<div class="page-header">
   <h1>My portfolios</h1>
-  <p>Your portfolios will appear here.</p>
-</section>
+  <a class="button" href="{{ url_for('create_portfolio') }}">Add portfolio</a>
+</div>
+
+{% if portfolios %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Cash</th>
+        <th>Details</th>
+        <th>Edit</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for portfolio in portfolios %}
+      <tr>
+        <td class="portfolio-name">{{ portfolio.name }}</td>
+        <td>${{ "{:,.2f}".format(portfolio.cash) }}</td>
+        <td><a class="button small-button" href="{{ url_for('portfolio_detail', portfolio_id=portfolio.id) }}">Detail</a></td>
+        <td><a class="button small-button" href="{{ url_for('edit_portfolio', portfolio_id=portfolio.id) }}">Edit</a></td>
+        <td>
+          <form method="post" action="{{ url_for('delete_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm('Delete this portfolio?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {# TODO FR03: remove "disabled" and the title when delete_portfolio() works. #}
+            <button class="button small-button" type="submit" title="Not available yet" disabled>Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>You have no portfolios yet.</p>
+{% endif %}
 {% endblock %}

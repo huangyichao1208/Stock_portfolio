@@ -19,7 +19,9 @@ def post_form(client, page, action, **fields):
     return client.post(action, data={"csrf_token": token, **fields})
 
 
-@pytest.mark.parametrize("url", ["/register", "/login", "/logout"])
+@pytest.mark.parametrize(
+    "url", ["/register", "/login", "/logout", "/portfolios/new", "/portfolios/1/delete"]
+)
 def test_post_without_token_is_rejected(client, url):
     assert client.post(url).status_code == 400
 
