@@ -5,8 +5,17 @@
 {% block content %}
 <section class="card">
   <h1>Edit portfolio</h1>
-  {# TODO FR03: add a form like portfolio_create.html, filled in with the current values. #}
-  <p>This page is not available yet.</p>
-  <a class="cancel-link" href="{{ url_for('portfolios') }}">Back to my portfolios</a>
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ name }}" autocomplete="off" required>
+    <p class="hint">The cash amount cannot be changed.</p>
+
+    <button class="button" type="submit">Save</button>
+    <a class="cancel-link" href="{{ url_for('portfolios') }}">Cancel</a>
+  </form>
 </section>
 {% endblock %}

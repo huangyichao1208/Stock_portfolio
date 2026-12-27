@@ -28,10 +28,9 @@
         <td><a class="button small-button" href="{{ url_for('portfolio_detail', portfolio_id=portfolio.id) }}">Detail</a></td>
         <td><a class="button small-button" href="{{ url_for('edit_portfolio', portfolio_id=portfolio.id) }}">Edit</a></td>
         <td>
-          <form method="post" action="{{ url_for('delete_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm('Delete this portfolio?');">
+          <form method="post" action="{{ url_for('delete_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm('Delete this portfolio? This cannot be undone.');">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            {# TODO FR03: remove "disabled" and the title when delete_portfolio() works. #}
-            <button class="button small-button" type="submit" title="Not available yet" disabled>Delete</button>
+            <button class="button small-button" type="submit">Delete</button>
           </form>
         </td>
       </tr>
