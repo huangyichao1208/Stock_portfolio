@@ -6,7 +6,7 @@ An investment portfolio website built with Python and Flask.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Users can register, log in, log out, and add, list, rename, and delete their own portfolios. Portfolio details are not available yet.
+**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. Buying and selling stocks are not available yet.
 
 ## Getting started
 

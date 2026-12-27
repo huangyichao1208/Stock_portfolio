@@ -54,6 +54,12 @@ class PortfolioServer:
             "/portfolios/<int:portfolio_id>", view_func=self.portfolio_detail, methods=["GET"]
         )
         self.app.add_url_rule(
+            "/portfolios/<int:portfolio_id>/buy", view_func=self.buy, methods=["GET"]
+        )
+        self.app.add_url_rule(
+            "/portfolios/<int:portfolio_id>/sell", view_func=self.sell, methods=["GET"]
+        )
+        self.app.add_url_rule(
             "/portfolios/<int:portfolio_id>/edit",
             view_func=self.edit_portfolio,
             methods=["GET", "POST"],
@@ -145,15 +151,44 @@ class PortfolioServer:
         return redirect(url_for("portfolios"))
 
     def portfolio_detail(self, portfolio_id):
-        """Show one portfolio. For now, a placeholder that shows no portfolio data."""
+        """Show one portfolio: its three amounts, its holdings, and its transaction history."""
         user = self.current_user()
         if user is None:
             return redirect(url_for("login"))
         # Someone else's portfolio gives the same 404 as one that does not exist.
-        if self.portfolio_service.get_portfolio(user.id, portfolio_id) is None:
+        portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
+        if portfolio is None:
             abort(404)
-        # TODO FR03: pass the portfolio to the template and show it.
-        return render_template("portfolio_detail.html")
+        # TODO FR05: also pass the holdings and transactions, once they can be saved.
+        return render_template(
+            "portfolio_detail.html",
+            portfolio=portfolio,
+            summary=self.portfolio_service.get_summary(portfolio),
+        )
+
+    def buy(self, portfolio_id):
+        """Show the Buy page. For now, a placeholder that cannot buy anything."""
+        user = self.current_user()
+        if user is None:
+            return redirect(url_for("login"))
+        # Someone else's portfolio gives the same 404 as one that does not exist.
+        portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
+        if portfolio is None:
+            abort(404)
+        # TODO FR05: add a form, accept POST, and call portfolio_service.buy_stock().
+        return render_template("buy.html", portfolio=portfolio)
+
+    def sell(self, portfolio_id):
+        """Show the Sell page. For now, a placeholder that cannot sell anything."""
+        user = self.current_user()
+        if user is None:
+            return redirect(url_for("login"))
+        # Someone else's portfolio gives the same 404 as one that does not exist.
+        portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
+        if portfolio is None:
+            abort(404)
+        # TODO FR05: add a form, accept POST, and call portfolio_service.sell_stock().
+        return render_template("sell.html", portfolio=portfolio)
 
     def edit_portfolio(self, portfolio_id):
         """Show the edit form, or rename the portfolio when it is submitted."""

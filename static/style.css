@@ -182,7 +182,8 @@ form .button {
   margin-bottom: 24px;
 }
 
-.page-header h1 {
+.page-header h1,
+.page-header h2 {
   margin: 0;
 }
 
@@ -221,6 +222,56 @@ form .small-button {
   padding: 6px 14px;
 }
 
+/* Portfolio detail */
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--blue);
+}
+
+/* The three amounts sit side by side, and wrap onto new lines on a phone. */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 24px;
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.summary h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.summary p {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.detail-section {
+  margin-top: 32px;
+}
+
+.detail-section .page-header {
+  margin-bottom: 16px;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+}
+
+.empty-row {
+  color: var(--muted);
+  text-align: center;
+}
+
 .cancel-link {
   display: block;
   margin-top: 16px;
@@ -229,6 +280,7 @@ form .small-button {
 }
 
 input:focus-visible,
+.back-link:focus-visible,
 .cancel-link:focus-visible,
 .button:focus-visible {
   outline: 3px solid var(--blue);

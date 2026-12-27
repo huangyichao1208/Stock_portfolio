@@ -7,7 +7,7 @@
 | `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
 | `wsgi.py` | Creates the app for Gunicorn, without debug mode |
 | `user_service.py` | `UserService` registers users, checks logins, and finds users by id |
-| `portfolio_service.py` | `PortfolioService` lists, creates, renames, and deletes a user's portfolios |
+| `portfolio_service.py` | `PortfolioService` lists, creates, renames, and deletes a user's portfolios, and prepares the amounts on the detail page |
 | `user.py` | `User` is the `users` table and handles password hashing |
 | `portfolio.py` | `Portfolio` is the `portfolios` table. Each row belongs to one user |
 | `database.py` | `db`, the SQLAlchemy object shared by all models |

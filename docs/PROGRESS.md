@@ -1,5 +1,18 @@
 # Progress
 
+## FR05: View a portfolio's details
+
+The detail page is done. Buy and Sell are scaffolds: search for `TODO FR05`.
+
+- [x] `main.py`: `portfolio_detail()` and the three areas in `portfolio_detail.html`
+- [x] `main.py`: `buy()` and `sell()` check the owner and open placeholder pages
+- [x] `tests/test_portfolio.py`: a real test for each implemented acceptance criterion
+- [ ] Models for holdings and transactions
+- [ ] `portfolio_service.py`: `buy_stock()` and `sell_stock()`, with the forms in `buy.html` and `sell.html`
+- [ ] `portfolio_service.py`: `get_summary()` calculates Stock Capital and Profit/Loss
+- [ ] `portfolio_detail.html`: list the holdings and transactions
+- [ ] `tests/test_portfolio.py`: replace the placeholder Buy and Sell test
+
 ## FR04: Rename and delete my portfolios
 
 Done.
@@ -12,14 +25,12 @@ Done.
 
 ## FR03: Manage my portfolios
 
-Listing and adding are done. Detail is a scaffold: search for `TODO FR03`.
+Done. The detail page moved to FR05.
 
 - [x] `portfolio.py`: the `portfolios` table, where each row belongs to one user
 - [x] `portfolio_service.py`: `list_portfolios()` and `create_portfolio()`
 - [x] `main.py`: `portfolios()` and `create_portfolio()`
 - [x] `tests/test_portfolio.py`: a real test for each implemented acceptance criterion
-- [ ] `main.py`: `portfolio_detail()` and `portfolio_detail.html`
-- [ ] `tests/test_portfolio.py`: replace the placeholder detail test
 
 ## FR02: Log in and log out
 

@@ -32,7 +32,7 @@ As a registered user, I can log in and log out so that only I can access my port
 
 ### FR03: Manage my portfolios
 
-**Status:** In progress. Listing and adding portfolios work. The detail page is a scaffold.
+**Status:** Implemented. The detail page is covered by FR05.
 
 As a logged-in user, I can add portfolios and see them in a list so that I can keep track of my investments.
 
@@ -44,10 +44,6 @@ As a logged-in user, I can add portfolios and see them in a list so that I can k
 - If the name is empty, or I already have a portfolio with the same name (ignoring upper and lower case), an error is shown and no portfolio is created.
 - If the cash amount is not a number, is negative, or is more than $1,000,000,000.00, an error is shown and no portfolio is created.
 - If I am not logged in, every portfolio page redirects me to the login page.
-
-**Not implemented yet**
-
-- The detail page shows the portfolio. For now it only says that it is not available yet.
 
 ### FR04: Rename and delete my portfolios
 
@@ -65,6 +61,26 @@ As a logged-in user, I can rename and delete my portfolios so that my list stays
 - Opening the delete URL directly does not delete anything.
 - Opening, editing, or deleting a portfolio that belongs to another user returns 404, the same as one that does not exist.
 - If I am not logged in, opening, editing, and deleting redirect me to the login page.
+
+### FR05: View a portfolio's details
+
+**Status:** In progress. The detail page works. Buy and Sell are scaffolds.
+
+As a logged-in user, I can open one of my portfolios so that I can see its value, its holdings, and its history in one place.
+
+**Acceptance criteria**
+
+- The page shows the portfolio's name and three areas, from top to bottom: the amounts, the holdings, and the transaction history.
+- The first area shows Stock Capital, Remaining Cash, and Profit/Loss. A portfolio with no holdings and no transactions shows its full cash amount, and $0.00 for the other two.
+- The Holdings area has a Buy button and a Sell button, and each one opens its own page.
+- If there are no holdings or no transactions, that area says so.
+- Opening the detail, Buy, or Sell page of a portfolio that belongs to another user returns 404, the same as one that does not exist.
+- If I am not logged in, all three pages redirect me to the login page.
+
+**Not implemented yet**
+
+- Buying and selling. For now both pages only say that they are not available yet.
+- Saving and listing holdings and transactions, and calculating Stock Capital and Profit/Loss from them.
 
 ## Non-functional Requirements
 ### NFR01: Deploy the website
