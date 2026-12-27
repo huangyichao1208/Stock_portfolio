@@ -1,12 +1,35 @@
+from decimal import Decimal
+
 import pytest
 
 from main import PortfolioServer
 
 
+class FakePriceProvider:
+    """Used instead of PriceProvider, so tests never use the network."""
+
+    def __init__(self):
+        self.price = Decimal("175.00")
+        self.errors = {}  # symbol: the error to raise for it
+
+    def get_price(self, symbol):
+        if symbol in self.errors:
+            raise self.errors[symbol]
+        return self.price
+
+
 @pytest.fixture
-def app():
+def prices():
+    """The fake price provider of the app. Tests can change its price and errors."""
+    return FakePriceProvider()
+
+
+@pytest.fixture
+def app(prices):
     """Create an app with an empty in-memory database, so tests never touch portfolio.db."""
-    server = PortfolioServer(secret_key="test-key", database_uri="sqlite:///:memory:")
+    server = PortfolioServer(
+        secret_key="test-key", database_uri="sqlite:///:memory:", price_provider=prices
+    )
     server.app.config["TESTING"] = True
     # Most tests post forms directly, without the hidden token. test_csrf.py covers the protection.
     server.app.config["WTF_CSRF_ENABLED"] = False

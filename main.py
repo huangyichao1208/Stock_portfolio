@@ -7,6 +7,7 @@ from flask_wtf import CSRFProtect
 
 from database import db
 from portfolio_service import PortfolioService
+from price_provider import PriceProvider
 from user_service import UserService
 
 # An absolute path, so the site uses the same file wherever it is started from.
@@ -22,7 +23,9 @@ def load_secret_key():
 
 
 def format_money(amount):
-    """Return an amount as text, such as $1,234.50 or -$20.00."""
+    """Return an amount as text, such as $1,234.50 or -$20.00. An unknown amount is a dash."""
+    if amount is None:
+        return "—"
     sign = "-" if amount < 0 else ""
     return f"{sign}${abs(amount):,.2f}"
 
@@ -30,7 +33,9 @@ def format_money(amount):
 class PortfolioServer:
     """Create the Flask app and connect each URL to a method."""
 
-    def __init__(self, secret_key, database_uri=f"sqlite:///{DATABASE_PATH}"):
+    def __init__(
+        self, secret_key, database_uri=f"sqlite:///{DATABASE_PATH}", price_provider=None
+    ):
         self.app = Flask(__name__)
         self.app.config["SECRET_KEY"] = secret_key
         self.app.config["SQLALCHEMY_DATABASE_URI"] = database_uri
@@ -42,7 +47,7 @@ class PortfolioServer:
         CSRFProtect(self.app)
 
         self.user_service = UserService()
-        self.portfolio_service = PortfolioService()
+        self.portfolio_service = PortfolioService(price_provider or PriceProvider())
         self.app.context_processor(self.template_variables)
         # Lets a template write {{ amount | money }}.
         self.app.add_template_filter(format_money, "money")

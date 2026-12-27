@@ -6,7 +6,7 @@ An investment portfolio website built with Python and Flask.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. They can buy and sell stocks at a fixed price of $175.00 and see their holdings and transaction history. Real stock prices are not available yet.
+**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. They can buy and sell US stocks at real prices, with virtual cash, and see their holdings and transaction history.
 
 ## Getting started
 
@@ -29,6 +29,8 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It insta
    ```bash
    uv run python -c "import secrets; print(secrets.token_hex(32))"
    ```
+
+   Optional: get a free API key from [Finnhub](https://finnhub.io) and paste it after `FINNHUB_API_KEY=`. Without it, the site gets every price from Yahoo Finance.
 
 3. Start the site, then open <http://127.0.0.1:5000>:
 
@@ -55,7 +57,7 @@ uv run pytest
 | `user.py` | The `User` model, including password hashing |
 | `portfolio.py` | The `Portfolio` model |
 | `transaction.py` | The `Transaction` model, one past buy or sell |
-| `price_provider.py` | Returns the price of a stock, which is fixed for now |
+| `price_provider.py` | Gets the price of a stock from Finnhub or Yahoo Finance |
 | `database.py` | The database object shared by all models |
 | `templates/` | HTML pages, which all extend `base.html` |
 | `static/` | The stylesheet (`style.css`), the script for the price button (`price.js`), and logo images |
