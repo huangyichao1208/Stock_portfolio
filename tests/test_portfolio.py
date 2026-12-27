@@ -148,6 +148,8 @@ def test_owner_cannot_be_chosen_in_the_form(alice, bob):
         ("GET", "/portfolios/new"),
         ("POST", "/portfolios/new"),
         ("GET", "/portfolios/1"),
+        ("GET", "/portfolios/1/buy"),
+        ("GET", "/portfolios/1/sell"),
         ("GET", "/portfolios/1/edit"),
         ("POST", "/portfolios/1/edit"),
         ("POST", "/portfolios/1/delete"),
@@ -247,7 +249,14 @@ def test_opening_the_delete_url_does_not_delete(app, alice):
 
 @pytest.mark.parametrize(
     ("method", "action"),
-    [("GET", ""), ("GET", "/edit"), ("POST", "/edit"), ("POST", "/delete")],
+    [
+        ("GET", ""),
+        ("GET", "/buy"),
+        ("GET", "/sell"),
+        ("GET", "/edit"),
+        ("POST", "/edit"),
+        ("POST", "/delete"),
+    ],
 )
 def test_other_users_portfolio_looks_like_a_missing_one(app, alice, bob, method, action):
     add_portfolio(alice)
@@ -260,11 +269,37 @@ def test_other_users_portfolio_looks_like_a_missing_one(app, alice, bob, method,
     assert [p.name for p in get_portfolios(app)] == ["Retirement"]
 
 
-def test_detail_page_is_a_placeholder_for_the_owner(alice):
-    # TODO FR03: replace this test when the page shows the portfolio.
+def test_detail_page_shows_name_and_three_amounts(alice):
     add_portfolio(alice)
 
     response = alice.get("/portfolios/1")
+    # Join the lines, so each label can be checked together with its own amount.
+    page = "".join(line.strip() for line in response.get_data(as_text=True).splitlines())
 
     assert response.status_code == 200
+    assert '<h1 class="portfolio-name">Retirement</h1>' in page
+    assert "<h2>Stock Capital</h2><p>$0.00</p>" in page
+    assert "<h2>Remaining Cash</h2><p>$2,500.50</p>" in page
+    assert "<h2>Profit/Loss</h2><p>$0.00</p>" in page
+
+
+def test_detail_page_shows_empty_holdings_and_history(alice):
+    add_portfolio(alice)
+
+    page = alice.get("/portfolios/1").data
+
+    assert b"No holdings yet." in page
+    assert b"No transactions yet." in page
+
+
+@pytest.mark.parametrize("action", ["buy", "sell"])
+def test_buy_and_sell_open_a_placeholder(alice, action):
+    # TODO FR05: replace this test when buying and selling work.
+    add_portfolio(alice)
+
+    assert f'href="/portfolios/1/{action}"'.encode() in alice.get("/portfolios/1").data
+    response = alice.get(f"/portfolios/1/{action}")
+
+    assert response.status_code == 200
+    assert b"Retirement" in response.data
     assert b"This page is not available yet." in response.data

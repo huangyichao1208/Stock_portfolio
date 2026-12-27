@@ -83,3 +83,28 @@ class PortfolioService:
         db.session.delete(portfolio)
         db.session.commit()
         return True
+
+    def get_summary(self, portfolio):
+        """Return the three amounts at the top of the detail page."""
+        # Nothing can be bought yet, so no portfolio has any stock, profit, or loss.
+        # TODO FR05: calculate both amounts from the holdings and transactions.
+        # Stock capital: current price * shares, added up over every holding.
+        # Profit/loss: (current price - average price) * shares for every holding,
+        # plus (sell price - average price) * shares for every past sale.
+        return {
+            "stock_capital": Decimal("0.00"),
+            "cash": portfolio.cash,
+            "profit_loss": Decimal("0.00"),
+        }
+
+    def buy_stock(self, user_id, portfolio_id, symbol, shares):
+        """Buy shares with the portfolio's cash. Return an error message, or None on success."""
+        # TODO FR05: check the owner, the symbol, the shares, and that there is enough cash.
+        # TODO FR05: reduce the cash, update the holding, and record the transaction.
+        pass
+
+    def sell_stock(self, user_id, portfolio_id, symbol, shares):
+        """Sell shares the portfolio holds. Return an error message, or None on success."""
+        # TODO FR05: check the owner, the symbol, and that there are enough shares.
+        # TODO FR05: increase the cash, update the holding, and record the transaction.
+        pass

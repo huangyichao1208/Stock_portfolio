@@ -1,12 +1,82 @@
 {% extends "base.html" %}
 
-{% block title %}Portfolio details - Invest7{% endblock %}
+{% block title %}{{ portfolio.name }} - Invest7{% endblock %}
 
 {% block content %}
-<section class="card">
-  <h1>Portfolio details</h1>
-  {# TODO FR03: show the portfolio's name and cash here. #}
-  <p>This page is not available yet.</p>
-  <a class="cancel-link" href="{{ url_for('portfolios') }}">Back to my portfolios</a>
+<a class="back-link" href="{{ url_for('portfolios') }}">Back to my portfolios</a>
+<h1 class="portfolio-name">{{ portfolio.name }}</h1>
+
+{# Area 1: the three amounts #}
+<section class="summary">
+  <div>
+    <h2>Stock Capital</h2>
+    <p>${{ "{:,.2f}".format(summary.stock_capital) }}</p>
+  </div>
+  <div>
+    <h2>Remaining Cash</h2>
+    <p>${{ "{:,.2f}".format(summary.cash) }}</p>
+  </div>
+  <div>
+    <h2>Profit/Loss</h2>
+    <p>${{ "{:,.2f}".format(summary.profit_loss) }}</p>
+  </div>
+</section>
+
+{# Area 2: holdings, with the Buy and Sell buttons #}
+<section class="detail-section">
+  <div class="page-header">
+    <h2>Holdings</h2>
+    <div class="button-group">
+      <a class="button" href="{{ url_for('buy', portfolio_id=portfolio.id) }}">Buy</a>
+      <a class="button" href="{{ url_for('sell', portfolio_id=portfolio.id) }}">Sell</a>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Stock</th>
+          <th>Shares</th>
+          <th>Avg Price</th>
+          <th>Current Price</th>
+          <th>Current Value</th>
+          <th>P/L</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# TODO FR05: show one row for each holding, and this message only when there are none. #}
+        <tr>
+          <td class="empty-row" colspan="6">No holdings yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# Area 3: past buys and sells #}
+<section class="detail-section">
+  <div class="page-header">
+    <h2>Transaction History</h2>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Date &amp; Time</th>
+          <th>Symbol</th>
+          <th>Type</th>
+          <th>Shares</th>
+          <th>Price</th>
+          <th>P/L</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# TODO FR05: show one row for each transaction, newest first. #}
+        <tr>
+          <td class="empty-row" colspan="6">No transactions yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}
