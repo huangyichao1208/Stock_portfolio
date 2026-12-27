@@ -20,7 +20,15 @@ def post_form(client, page, action, **fields):
 
 
 @pytest.mark.parametrize(
-    "url", ["/register", "/login", "/logout", "/portfolios/new", "/portfolios/1/delete"]
+    "url",
+    [
+        "/register",
+        "/login",
+        "/logout",
+        "/portfolios/new",
+        "/portfolios/1/edit",
+        "/portfolios/1/delete",
+    ],
 )
 def test_post_without_token_is_rejected(client, url):
     assert client.post(url).status_code == 400
@@ -31,9 +39,15 @@ def test_forms_with_token_are_accepted(client):
         client, "/register", "/register", username="alice", password="secret", confirm="secret"
     )
     logged_in = post_form(client, "/login", "/login", username="alice", password="secret")
+    added = post_form(client, "/portfolios/new", "/portfolios/new", name="Savings")
+    edited = post_form(client, "/portfolios/1/edit", "/portfolios/1/edit", name="Travel")
+    deleted = post_form(client, "/portfolios", "/portfolios/1/delete")
     logged_out = post_form(client, "/portfolios", "/logout")
 
     assert registered.location == "/login"
     assert logged_in.location == "/portfolios"
+    assert added.location == "/portfolios"
+    assert edited.location == "/portfolios"
+    assert deleted.location == "/portfolios"
     assert logged_out.location == "/"
     assert client.get("/portfolios").location == "/login"

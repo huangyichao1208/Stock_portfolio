@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from flask_wtf import CSRFProtect
 
 from database import db
@@ -53,9 +53,10 @@ class PortfolioServer:
         self.app.add_url_rule(
             "/portfolios/<int:portfolio_id>", view_func=self.portfolio_detail, methods=["GET"]
         )
-        # TODO FR03: add "POST" when edit_portfolio() handles the submitted form.
         self.app.add_url_rule(
-            "/portfolios/<int:portfolio_id>/edit", view_func=self.edit_portfolio, methods=["GET"]
+            "/portfolios/<int:portfolio_id>/edit",
+            view_func=self.edit_portfolio,
+            methods=["GET", "POST"],
         )
         self.app.add_url_rule(
             "/portfolios/<int:portfolio_id>/delete",
@@ -145,28 +146,42 @@ class PortfolioServer:
 
     def portfolio_detail(self, portfolio_id):
         """Show one portfolio. For now, a placeholder that shows no portfolio data."""
-        if self.current_user() is None:
+        user = self.current_user()
+        if user is None:
             return redirect(url_for("login"))
-        # TODO FR03: call portfolio_service.get_portfolio(user.id, portfolio_id). If it returns
-        # None, call abort(404), so nobody can open someone else's portfolio (IDOR).
-        # Otherwise pass the portfolio to the template.
+        # Someone else's portfolio gives the same 404 as one that does not exist.
+        if self.portfolio_service.get_portfolio(user.id, portfolio_id) is None:
+            abort(404)
+        # TODO FR03: pass the portfolio to the template and show it.
         return render_template("portfolio_detail.html")
 
     def edit_portfolio(self, portfolio_id):
-        """Show the edit form. For now, a placeholder that shows no portfolio data."""
-        if self.current_user() is None:
+        """Show the edit form, or rename the portfolio when it is submitted."""
+        user = self.current_user()
+        if user is None:
             return redirect(url_for("login"))
-        # TODO FR03: check the owner as in portfolio_detail(), for both GET and POST.
-        # GET shows the form with the current values. POST calls update_portfolio().
-        return render_template("portfolio_edit.html")
+        # Someone else's portfolio gives the same 404 as one that does not exist.
+        portfolio = self.portfolio_service.get_portfolio(user.id, portfolio_id)
+        if portfolio is None:
+            abort(404)
+        if request.method == "GET":
+            return render_template("portfolio_edit.html", name=portfolio.name)
+
+        # Only the name is read. A cash amount added to the request by hand is ignored.
+        name = request.form.get("name", "")
+        error = self.portfolio_service.update_portfolio(user.id, portfolio_id, name)
+        if error:
+            return render_template("portfolio_edit.html", error=error, name=name), 400
+        return redirect(url_for("portfolios"))
 
     def delete_portfolio(self, portfolio_id):
-        """Delete one portfolio. For now, only return to the list without deleting."""
-        if self.current_user() is None:
+        """Delete one portfolio permanently and return to the list."""
+        user = self.current_user()
+        if user is None:
             return redirect(url_for("login"))
-        # TODO FR03: call portfolio_service.delete_portfolio(user.id, portfolio_id), and
-        # abort(404) if it returns False, so nobody can delete someone else's portfolio (IDOR).
-        # Then remove "disabled" from the Delete button in portfolios.html.
+        # Someone else's portfolio gives the same 404 as one that does not exist.
+        if not self.portfolio_service.delete_portfolio(user.id, portfolio_id):
+            abort(404)
         return redirect(url_for("portfolios"))
 
 

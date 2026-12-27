@@ -14,15 +14,26 @@ class PortfolioService:
         """Return this user's portfolios, oldest first. Never returns anyone else's."""
         return Portfolio.query.filter_by(user_id=user_id).order_by(Portfolio.id).all()
 
+    def check_name(self, user_id, name, ignore_id=None):
+        """Return an error message if this user cannot use this name, otherwise None.
+
+        ignore_id is the portfolio being renamed, so it does not count as its own duplicate.
+        """
+        if not name:
+            return "Please enter a portfolio name."
+        for portfolio in self.list_portfolios(user_id):
+            if portfolio.id != ignore_id and portfolio.name.lower() == name.lower():
+                return "You already have a portfolio with this name."
+        return None
+
     def create_portfolio(self, user_id, name, cash_text):
         """Create a portfolio. Return an error message, or None on success."""
         name = name.strip()
         cash_text = cash_text.strip()
 
-        if not name:
-            return "Please enter a portfolio name."
-        if any(p.name.lower() == name.lower() for p in self.list_portfolios(user_id)):
-            return "You already have a portfolio with this name."
+        error = self.check_name(user_id, name)
+        if error:
+            return error
 
         try:
             cash = Decimal(cash_text) if cash_text else self.DEFAULT_CASH
@@ -42,17 +53,33 @@ class PortfolioService:
 
     def get_portfolio(self, user_id, portfolio_id):
         """Return the portfolio if it belongs to this user, otherwise None."""
-        # TODO FR03: find the row by BOTH id and user_id. Searching by id alone would let a
-        # user open someone else's portfolio by changing the number in the URL (IDOR).
-        pass
+        # Search by BOTH id and user_id. Searching by id alone would let a user open
+        # someone else's portfolio by changing the number in the URL (IDOR).
+        return Portfolio.query.filter_by(id=portfolio_id, user_id=user_id).first()
 
     def update_portfolio(self, user_id, portfolio_id, name):
-        """Rename one of this user's portfolios. Return an error message, or None on success."""
-        # TODO FR03: use get_portfolio() to check the owner, then apply the same name rules
-        # as create_portfolio(). Ignore the portfolio itself when looking for a duplicate name.
-        pass
+        """Rename one of this user's portfolios. Return an error message, or None on success.
+
+        The name is the only thing that can change, so this method does not accept a cash amount.
+        """
+        portfolio = self.get_portfolio(user_id, portfolio_id)
+        if portfolio is None:
+            return "Portfolio not found."
+
+        name = name.strip()
+        error = self.check_name(user_id, name, ignore_id=portfolio.id)
+        if error:
+            return error
+
+        portfolio.name = name
+        db.session.commit()
+        return None
 
     def delete_portfolio(self, user_id, portfolio_id):
         """Delete one of this user's portfolios. Return True if it was deleted."""
-        # TODO FR03: use get_portfolio() to check the owner before deleting.
-        pass
+        portfolio = self.get_portfolio(user_id, portfolio_id)
+        if portfolio is None:
+            return False
+        db.session.delete(portfolio)
+        db.session.commit()
+        return True

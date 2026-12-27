@@ -6,7 +6,7 @@ An investment portfolio website built with Python and Flask.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Users can register, log in, log out, add portfolios, and see their own list. Portfolio details, editing, and deleting are not available yet.
+**Status:** early development. Users can register, log in, log out, and add, list, rename, and delete their own portfolios. Portfolio details are not available yet.
 
 ## Getting started
 
@@ -51,7 +51,7 @@ uv run pytest
 | `main.py` | Starts the site and connects each URL to a page |
 | `wsgi.py` | Starts the site under Gunicorn on a server |
 | `user_service.py` | Registers new users and checks logins |
-| `portfolio_service.py` | Lists and creates portfolios |
+| `portfolio_service.py` | Lists, creates, renames, and deletes portfolios |
 | `user.py` | The `User` model, including password hashing |
 | `portfolio.py` | The `Portfolio` model |
 | `database.py` | The database object shared by all models |

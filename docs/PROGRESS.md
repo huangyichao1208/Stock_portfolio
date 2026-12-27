@@ -1,18 +1,25 @@
 # Progress
 
+## FR04: Rename and delete my portfolios
+
+Done.
+
+- [x] `portfolio_service.py`: `get_portfolio()` checks the owner, and the detail, edit, and delete pages use it
+- [x] `portfolio_service.py`: `check_name()` holds the name rules shared by adding and renaming
+- [x] `main.py`: `edit_portfolio()` and `portfolio_edit.html`, with `update_portfolio()`
+- [x] `main.py`: `delete_portfolio()`, with the service method and the button in `portfolios.html`
+- [x] `tests/test_portfolio.py`: a real test for each acceptance criterion, including the 404 for another user
+
 ## FR03: Manage my portfolios
 
-Listing and adding are done. Detail, edit, and delete are scaffolds: search for `TODO FR03`.
+Listing and adding are done. Detail is a scaffold: search for `TODO FR03`.
 
 - [x] `portfolio.py`: the `portfolios` table, where each row belongs to one user
 - [x] `portfolio_service.py`: `list_portfolios()` and `create_portfolio()`
 - [x] `main.py`: `portfolios()` and `create_portfolio()`
 - [x] `tests/test_portfolio.py`: a real test for each implemented acceptance criterion
-- [ ] `portfolio_service.py`: `get_portfolio()` checks the owner. Do this first, because the rest use it
 - [ ] `main.py`: `portfolio_detail()` and `portfolio_detail.html`
-- [ ] `main.py`: `edit_portfolio()` and `portfolio_edit.html`, with `update_portfolio()`
-- [ ] `main.py`: `delete_portfolio()`, with the service method and the disabled button in `portfolios.html`
-- [ ] `tests/test_portfolio.py`: replace the placeholder tests, and check that another user gets a 404
+- [ ] `tests/test_portfolio.py`: replace the placeholder detail test
 
 ## FR02: Log in and log out
 

@@ -149,6 +149,7 @@ def test_owner_cannot_be_chosen_in_the_form(alice, bob):
         ("POST", "/portfolios/new"),
         ("GET", "/portfolios/1"),
         ("GET", "/portfolios/1/edit"),
+        ("POST", "/portfolios/1/edit"),
         ("POST", "/portfolios/1/delete"),
     ],
 )
@@ -159,25 +160,111 @@ def test_visitor_is_redirected_to_login(client, method, url):
     assert response.location == "/login"
 
 
-# The pages below are placeholders. Until they are finished, they must not fail or
-# reveal or change anything. TODO FR03: replace these tests as each page is implemented,
-# and check that Bob gets a 404 for Alice's portfolio.
+def test_edit_form_shows_current_name_and_no_cash_field(alice):
+    add_portfolio(alice)
+
+    response = alice.get("/portfolios/1/edit")
+
+    assert response.status_code == 200
+    assert b'value="Retirement"' in response.data
+    assert b'name="cash"' not in response.data
 
 
-@pytest.mark.parametrize("url", ["/portfolios/1", "/portfolios/1/edit"])
-def test_placeholder_pages_reveal_nothing(alice, bob, url):
-    add_portfolio(alice, name="Alice savings")
+def test_rename_changes_the_name(app, alice):
+    add_portfolio(alice)
 
-    response = bob.get(url)
+    response = alice.post("/portfolios/1/edit", data={"name": " Travel "})
+
+    assert response.status_code == 302
+    assert response.location == "/portfolios"
+    assert get_portfolios(app)[0].name == "Travel"
+
+
+def test_edit_ignores_every_field_except_the_name(app, alice, bob):
+    add_portfolio(alice)
+
+    # The form has no such fields, but anyone can add them to a request by hand.
+    alice.post("/portfolios/1/edit", data={"name": "Travel", "cash": "999999", "user_id": "2"})
+
+    portfolio = get_portfolios(app)[0]
+    assert portfolio.name == "Travel"
+    assert portfolio.cash == Decimal("2500.50")
+    assert portfolio.user_id == 1
+
+
+@pytest.mark.parametrize("name", ["Retirement", "RETIREMENT"])
+def test_portfolio_can_keep_its_own_name(app, alice, name):
+    add_portfolio(alice)
+
+    response = alice.post("/portfolios/1/edit", data={"name": name})
+
+    assert response.status_code == 302
+    assert get_portfolios(app)[0].name == name
+
+
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [
+        ("", b"Please enter a portfolio name."),
+        ("   ", b"Please enter a portfolio name."),
+        (" savings ", b"You already have a portfolio with this name."),
+    ],
+)
+def test_invalid_new_name_shows_error(app, alice, name, message):
+    add_portfolio(alice)
+    add_portfolio(alice, name="Savings")
+
+    response = alice.post("/portfolios/1/edit", data={"name": name})
+
+    assert response.status_code == 400
+    assert message in response.data
+    assert [p.name for p in get_portfolios(app)] == ["Retirement", "Savings"]
+
+
+def test_delete_removes_only_that_portfolio(app, alice):
+    add_portfolio(alice)
+    add_portfolio(alice, name="Savings")
+
+    response = alice.post("/portfolios/1/delete")
+
+    assert response.status_code == 302
+    assert response.location == "/portfolios"
+    assert [p.name for p in get_portfolios(app)] == ["Savings"]
+
+
+def test_delete_button_asks_for_confirmation(alice):
+    add_portfolio(alice)
+
+    assert b"return confirm(" in alice.get("/portfolios").data
+
+
+def test_opening_the_delete_url_does_not_delete(app, alice):
+    add_portfolio(alice)
+
+    assert alice.get("/portfolios/1/delete").status_code == 405
+    assert len(get_portfolios(app)) == 1
+
+
+@pytest.mark.parametrize(
+    ("method", "action"),
+    [("GET", ""), ("GET", "/edit"), ("POST", "/edit"), ("POST", "/delete")],
+)
+def test_other_users_portfolio_looks_like_a_missing_one(app, alice, bob, method, action):
+    add_portfolio(alice)
+
+    someone_elses = bob.open(f"/portfolios/1{action}", method=method, data={"name": "Mine"})
+    missing = bob.open(f"/portfolios/999{action}", method=method, data={"name": "Mine"})
+
+    assert someone_elses.status_code == missing.status_code == 404
+    assert someone_elses.data == missing.data
+    assert [p.name for p in get_portfolios(app)] == ["Retirement"]
+
+
+def test_detail_page_is_a_placeholder_for_the_owner(alice):
+    # TODO FR03: replace this test when the page shows the portfolio.
+    add_portfolio(alice)
+
+    response = alice.get("/portfolios/1")
 
     assert response.status_code == 200
     assert b"This page is not available yet." in response.data
-    assert b"Alice savings" not in response.data
-
-
-def test_placeholder_delete_changes_nothing(app, alice, bob):
-    add_portfolio(alice)
-
-    for client in (alice, bob):
-        assert client.post("/portfolios/1/delete").location == "/portfolios"
-    assert len(get_portfolios(app)) == 1
