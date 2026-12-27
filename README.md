@@ -2,11 +2,22 @@
 
 [![CI](https://github.com/huangyichao1208/Stock_portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/huangyichao1208/Stock_portfolio/actions/workflows/ci.yml)
 
-An investment portfolio website built with Python and Flask.
+An investment portfolio website built with Python and Flask. Users practice buying and selling US stocks at real prices, with virtual cash.
 
 This is my independent rewrite of a group course project.
 
-**Status:** early development. Users can register, log in, log out, and add, list, view, rename, and delete their own portfolios. They can buy and sell US stocks at real prices, with virtual cash, and see their holdings and transaction history.
+**Live demo:** <http://24.144.86.44>
+
+Open the link on any computer or phone and register an account to try it. The demo does not use HTTPS yet, so please choose a password that you don't use anywhere else.
+
+## Features
+
+- **Accounts:** register, log in, and log out.
+- **Portfolios:** add, view, rename, and delete your own portfolios.
+- **Trading:** buy and sell US stocks at prices from Finnhub, with Yahoo Finance as a backup.
+- **Tracking:** see holdings, profit and loss, and transaction history.
+- **Responsive design:** pages adapt to both computer and phone screens.
+- **CI/CD:** GitHub Actions runs the tests on every pull request. After a merge into `main`, it runs them again and deploys to the server only if they pass.
 
 ## Getting started
 
