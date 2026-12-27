@@ -7,7 +7,9 @@
 | `main.py` | `PortfolioServer` creates the Flask app and handles the web pages |
 | `wsgi.py` | Creates the app for Gunicorn, without debug mode |
 | `user_service.py` | `UserService` registers users, checks logins, and finds users by id |
+| `portfolio_service.py` | `PortfolioService` lists and creates a user's portfolios |
 | `user.py` | `User` is the `users` table and handles password hashing |
+| `portfolio.py` | `Portfolio` is the `portfolios` table. Each row belongs to one user |
 | `database.py` | `db`, the SQLAlchemy object shared by all models |
 | `templates/` | HTML templates. `base.html` holds the shared header and footer, and the other pages extend it |
 | `static/` | Images and `style.css`, the shared stylesheet |
@@ -25,6 +27,6 @@ The web, service, and model layers exist today. Providers are planned and will b
 | Layer | Responsible for | Must not |
 | --- | --- | --- |
 | `main.py` | Reading forms and showing pages | Calculate money or call a price API |
-| `user_service.py` | Coordinating a workflow and committing to the database | Handle HTML |
-| Models (`user.py`) | Business rules and database tables | Access the network or web pages |
+| `user_service.py`, `portfolio_service.py` | Coordinating a workflow and committing to the database | Handle HTML |
+| Models (`user.py`, `portfolio.py`) | Business rules and database tables | Access the network or web pages |
 | `providers` (planned) | Fetching prices from one external source | Know what a portfolio is |
