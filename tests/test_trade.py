@@ -52,6 +52,15 @@ def detail_page(client):
     return "".join(line.strip() for line in html.splitlines())
 
 
+def test_refresh_button_reloads_the_page_with_the_latest_price(trader, set_price):
+    trade(trader, "buy", shares="2")
+    assert '<a class="button" href="/portfolios/1">Refresh</a>' in detail_page(trader)
+
+    set_price("200.00")
+
+    assert "<td>$200.00</td><td>$400.00</td>" in detail_page(trader)
+
+
 def test_buy_form_suggests_seven_symbols_in_a_text_field(trader):
     page = trader.get("/portfolios/1/buy").get_data(as_text=True)
 

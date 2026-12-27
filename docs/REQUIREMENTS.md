@@ -73,6 +73,7 @@ As a logged-in user, I can open one of my portfolios so that I can see its value
 - The page shows the portfolio's name and three areas, from top to bottom: the amounts, the holdings, and the transaction history.
 - The first area shows Stock Capital, Remaining Cash, and Profit/Loss. A portfolio with no holdings and no transactions shows its full cash amount, and $0.00 for the other two.
 - The Holdings area has a Buy button and a Sell button, and each one opens its own page.
+- A Refresh button at the top right, on the same line as the name, reloads the page with the latest prices. Prices are kept for 60 seconds, so refreshing sooner may show the same ones.
 - If there are no holdings or no transactions, that area says so.
 - Opening the detail, Buy, or Sell page of a portfolio that belongs to another user returns 404, the same as one that does not exist.
 - If I am not logged in, all three pages redirect me to the login page.
